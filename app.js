@@ -14,7 +14,7 @@
     platformSubtitle:
       'Kuasai kemahiran menyelamat nyawa melalui 5 modul interaktif lengkap dengan nota bergambar, video tutorial CPR & AED, kuiz setiap modul, serta ujian kelayakan sijil.',
     verifierName: 'UNIT KESELAMATAN & KESIHATAN',
-    certTemplateDataUrl: '',
+    certTemplateDataUrl: 'sijil-rasmi.jpg',
     certTextY: 33,
     certTextColor: '#1e2024'
   });
@@ -768,6 +768,11 @@
           hour: '2-digit',
           minute: '2-digit'
         }),
+        completedDate: now.toLocaleDateString('ms-MY', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric'
+        }),
         certId: state.finalExam.certId || certId
       };
       saveState();
@@ -869,6 +874,14 @@
       const icFontSize = Math.max(15, Math.round(canvas.width * 0.021));
       ctx.font = `600 ${icFontSize}px "Plus Jakarta Sans", sans-serif`;
       ctx.fillText(`(${participantData.ic})`, centerX, baseY + nameFontSize * 1.15);
+
+      // Tarikh peserta selesaikan modul di bawah perkataan "pada"
+      if (participantData.dateOnly || participantData.date) {
+        const dateText = (participantData.dateOnly || participantData.date).toUpperCase();
+        const dateFontSize = Math.max(16, Math.round(canvas.width * 0.023));
+        ctx.font = `700 ${dateFontSize}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillText(dateText, centerX, canvas.height * 0.632);
+      }
     };
     img.src = settings.certTemplateDataUrl;
   }
@@ -888,6 +901,9 @@
         ic: state.user.ic,
         percent: state.finalExam.percent,
         date: state.finalExam.completedAt,
+        dateOnly:
+          state.finalExam.completedDate ||
+          (state.finalExam.completedAt ? state.finalExam.completedAt.split(',')[0].trim() : ''),
         certId: state.finalExam.certId
       });
     } else {
@@ -1160,11 +1176,14 @@
   });
 
   document.getElementById('btn-remove-cert-template').addEventListener('click', () => {
-    settings.certTemplateDataUrl = '';
+    settings.certTemplateDataUrl = 'sijil-rasmi.jpg';
+    settings.certTextY = 33;
     document.getElementById('input-cert-template').value = '';
+    document.getElementById('cfg-cert-y').value = 33;
+    document.getElementById('cfg-cert-y-val').textContent = 33;
     saveSettings();
     refreshAdminCertPreview();
-    document.getElementById('cert-save-msg').textContent = 'Templat sijil telah dipadam.';
+    document.getElementById('cert-save-msg').textContent = 'Templat sijil ditetapkan semula kepada sijil rasmi asal.';
   });
 
   // ==================== INITIALIZE ====================
