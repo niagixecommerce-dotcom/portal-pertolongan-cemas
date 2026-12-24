@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual Pengguna — Platform Asas Pertolongan Cemas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crimson: #b81422;
+      --crimson-dark: #8c0d17;
+      --ink: #1e2024;
+      --ink-muted: #525760;
+      --bg-page: #f2f3f5;
+      --border-subtle: #e2e4e9;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      line-height: 1.55;
+    }
+
+    h1, h2, h3, .brush-ribbon {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-logo {
+      height: 36px;
+      width: auto;
+    }
+
+    .topbar-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: var(--crimson);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary:hover {
+      background: var(--crimson-dark);
+    }
+
+    .btn-ghost {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    .manual-sheet {
+      max-width: 960px;
+      margin: 26px auto 60px;
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 10px 30px rgba(18, 20, 24, 0.08);
+    }
+
+    .manual-hero {
+      position: relative;
+      padding: 32px 36px 24px;
+      border-bottom: 3px solid var(--crimson);
+      text-align: center;
+      background: linear-gradient(180deg, #fff 0%, #fdf5f6 100%);
+    }
+
+    .manual-hero-logo {
+      max-height: 60px;
+      margin-bottom: 10px;
+    }
+
+    .brush-ribbon {
+      display: inline-block;
+      background: var(--crimson);
+      color: #fff;
+      padding: 6px 24px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      clip-path: polygon(4% 8%, 97% 0%, 100% 35%, 96% 92%, 3% 98%, 0% 45%);
+      margin-bottom: 10px;
+    }
+
+    .manual-hero h1 {
+      margin: 0 0 6px;
+      font-size: 2.1rem;
+      text-transform: uppercase;
+    }
+
+    .manual-hero p {
+      margin: 0 auto;
+      max-width: 680px;
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+    }
+
+    .manual-body {
+      padding: 28px 34px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .step-block {
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 20px 22px;
+      background: #fafafa;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--crimson);
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-head h2 {
+      margin: 0;
+      font-size: 1.3rem;
+      color: var(--ink);
+    }
+
+    .step-desc {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      color: #2f333a;
+    }
+
+    .step-list {
+      margin: 0 0 14px;
+      padding-left: 20px;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .step-list li {
+      margin-bottom: 4px;
+    }
+
+    .step-shot {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #d7dae0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      display: block;
+    }
+
+    .manual-footer {
+      text-align: center;
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      background: #f8f9fa;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .manual-sheet {
+        margin: 0;
+        border: none;
+        box-shadow: none;
+        max-width: 100%;
+      }
+      .manual-body {
+        padding: 16px 0;
+        gap: 16px;
+      }
+      .step-block {
+        padding: 14px 16px;
+        background: #fff;
+      }
+      .step-shot {
+        max-height: 360px;
+        object-fit: contain;
+        background: #f5f5f7;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <img src="logo-pmtg.png" alt="Logo Politeknik METrO Tasek Gelugor" class="topbar-logo" />
+        <span class="topbar-title">MANUAL PENGGUNA PLATFORM</span>
+      </div>
+      <div class="topbar-actions">
+        <a href="index.html" class="btn-ghost">&larr; Kembali ke Login</a>
+        <button type="button" class="btn-primary" onclick="window.print()">Cetak / Simpan PDF Manual</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="manual-sheet">
+    <section class="manual-hero">
+      <img src="logo-pmtg.png" alt="Logo Politeknik METrO Tasek Gelugor" class="manual-hero-logo" /><br />
+      <div class="brush-ribbon">MANUAL PENGGUNA SISTEM</div>
+      <h1>PLATFORM PEMBELAJARAN ASAS PERTOLONGAN CEMAS</h1>
+      <p>Panduan langkah demi langkah bagi peserta dan pentadbir untuk menggunakan platform pembelajaran bermodul sehingga memperoleh Borang Pengesahan dan Sijil Penyertaan Rasmi.</p>
+    </section>
+
+    <div class="manual-body">
+      <!-- LANGKAH 1 -->
+      <article class="step-block">
+        <div class="step-head">
+          <span class="step-num">01</span>
+          <h2>Pendaftaran Peserta &amp; Log Masuk</h2>
+        </div>
+        <p class="step-desc">Peserta perlu mendaftar terlebih dahulu di halaman utama sebelum mengakses modul pembelajaran.</p>
+        <ul class="step-list">
+          <li>Masukkan <strong>Nama Penuh</strong> (seperti dalam MyKad) dan <strong>No. Kad Pengenalan (12 digit)</strong>.</li>
+          <li>Klik butang <strong>MULA PEMBELAJARAN</strong> untuk masuk ke papan pemuka kursus.</li>
+          <li>Pentadbir boleh klik <strong>Log Masuk Admin</strong> di bahagian bawah kad pendaftaran untuk mengurus peserta dan sijil.</li>
+        </ul>
+        <img src="manual-images/step1-login.png" alt="Paparan Pendaftaran Peserta dan Log Masuk" class="step-shot" />
+      </article>
+
+      <!-- LANGKAH 2 -->
+      <article class="step-block">
+        <div class="step-head">
+          <span class="step-num">02</span>
+          <h2>Papan Pemuka Kandungan (Laluan Bermodul)</h2>
+        </div>
+        <p class="step-desc">Platform menggunakan konsep pembelajaran berurutan. Setiap modul akan dibuka selepas modul sebelumnya berjaya diselesaikan.</p>
+        <ul class="step-list">
+          <li>Terdapat <strong>5 Modul Pembelajaran</strong> (01 hingga 05) serta <strong>06 Ujian Akhir</strong>.</li>
+          <li>Bar kemajuan keseluruhan di sebelah kiri memaparkan peratusan langkah yang telah diselesaikan.</li>
+          <li>Klik butang <strong>Mula Modul</strong> pada modul yang aktif untuk memulakan pembelajaran.</li>
+        </ul>
+        <img src="manual-images/step2-dashboard.png" alt="Paparan Kandungan Kursus Bermodul" class="step-shot" />
+      </article>
+
+      <!-- LANGKAH 3 -->
+      <article class="step-block">
+        <div class="step-head">
+          <span class="step-num">03</span>
+          <h2>Membaca Nota Lengkap Setiap Modul</h2>
+        </div>
+        <p class="step-desc">Setiap modul mengandungi nota lengkap bergambar/infografik yang disusun mengikut slaid pembelajaran.</p>
+        <ul class="step-list">
+          <li>Baca semua bahagian nota dari atas hingga ke bawah.</li>
+          <li>Klik butang <strong>Saya Telah Selesai Membaca Nota</strong> di bahagian bawah untuk membuka tab seterusnya (Video Tutorial atau Kuiz Modul).</li>
+        </ul>
+        <img src="manual-images/step3-notes.png" alt="Paparan Nota Lengkap Modul" class="step-shot" />
+      </article>
+
+      <!-- LANGKAH 4 -->
+      <article class="step-block">
+        <div class="step-head">
+          <span class="step-num">04</span>
+          <h2>Menonton Video Tutorial (Modul 4: CPR &amp; Modul 5: AED)</h2>
+        </div>
+        <p class="step-desc">Bagi Modul 4 dan Modul 5, peserta diwajibkan menonton video demonstrasi hingga selesai sebelum menjawab kuiz.</p>
+        <ul class="step-list">
+          <li>Tekan butang main pada pemain video yang dipaparkan (atau klik <em>Buka di Google Drive</em> jika perlu).</li>
+          <li>Penjejak tontonan aktif akan berjalan. Setelah selesai, klik <strong>Sahkan Video Selesai Ditonton</strong> untuk membuka Kuiz Modul.</li>
+        </ul>
+        <img src="manual-images/step5-video.png" alt="Paparan Video Tutorial CPR dan AED" class="step-shot" />
+      </article>
+
+      <!-- LANGKAH 5 -->
+      <article class="step-block">
+        <div class="step-head">
+          <span class="step-num">05</span>
+          <h2>Menjawab Kuiz Kefahaman Modul</h2>
+        </div>
+        <p class="step-desc">Setiap modul diakhiri dengan kuiz ringkas bagi menguji kefahaman peserta sebelum modul berikutnya dibuka.</p>
+        <ul class="step-list">
+          <li>Pilih jawapan yang paling tepat bagi semua soalan dan klik <strong>Hantar Jawapan Kuiz</strong>.</li>
+          <li>Peserta perlu mencapai sekurang-kurangnya 75% betul untuk membuka modul seterusnya.</li>
+        </ul>
+        <img src="manual-images/step4-quiz.png" alt="Paparan Kuiz Kefahaman Modul" class="step-shot" />
+      </article>
+
+      <!-- LANGKAH 6 -->
+      <article class="step-block">
+        <div class="step-head">
+          <span class="step-num">06</span>
+          <h2>Menjawab Ujian Akhir Kelayakan Sijil (&ge; 80% Betul)</h2>
+        </div>
+        <p class="step-desc">Setelah kesemua 5 modul selesai, <strong>Ujian Akhir (15 Soalan)</strong> akan dibuka secara automatik.</p>
+        <ul class="step-list">
+          <li>Jawab kesemua 15 soalan yang merangkumi Prinsip, Tanggungjawab, Tugas, CPR, dan AED.</li>
+          <li>Syarat kelayakan sijil ialah mendapat sekurang-kurangnya <strong>80% betul (12 daripada 15 soalan)</strong>. Jika belum mencapai 80%, peserta boleh mengulang kaji dan mencuba semula.</li>
+        </ul>
+        <img src="manual-images/step6-exam.png" alt="Paparan Ujian Akhir Kelayakan Sijil" class="step-shot" />
+      </article>
+
+      <!-- LANGKAH 7 -->
+      <article class="step-block">
+        <div class="step-head">
+          <span class="step-num">07</span>
+          <h2>Borang Pengesahan &amp; Muat Turun Sijil Rasmi</h2>
+        </div>
+        <p class="step-desc">Peserta yang lulus Ujian Akhir akan menerima Borang Pengesahan Tamat Kursus serta akses muat turun Sijil Penyertaan Rasmi.</p>
+        <ul class="step-list">
+          <li>Klik <strong>Cetak / Simpan PDF Borang &amp; Sijil</strong> untuk mencetak Borang Pengesahan dalam 1 muka surat A4.</li>
+          <li>Di bahagian bawah borang, klik <strong>Muat Turun Sijil (PNG)</strong> untuk memuat turun sijil rasmi yang telah diisi Nama Penuh dan No. Kad Pengenalan anda secara automatik.</li>
+        </ul>
+        <img src="manual-images/step7-certificate.png" alt="Paparan Borang Pengesahan dan Sijil" class="step-shot" />
+      </article>
+
+      <!-- LANGKAH 8 -->
+      <article class="step-block">
+        <div class="step-head">
+          <span class="step-num">08</span>
+          <h2>Panel Pentadbir (Admin)</h2>
+        </div>
+        <p class="step-desc">Pentadbir boleh log masuk menggunakan ID dan kata laluan yang ditetapkan melalui butang <strong>Log Masuk Admin</strong> di halaman utama.</p>
+        <ul class="step-list">
+          <li><strong>Senarai Peserta &amp; Markah:</strong> Semak kemajuan modul, markah ujian akhir, status kelayakan sijil, dan eksport rekod ke CSV.</li>
+          <li><strong>Maklumat Platform:</strong> Kemaskini tajuk, nama institusi/penganjur, dan nama pengesah sijil.</li>
+          <li><strong>Muat Naik Design Sijil:</strong> Muat naik templat sijil rasmi (PNG/JPG) dan laraskan posisi teks nama serta No. IC peserta.</li>
+        </ul>
+        <img src="manual-images/step8-admin.png" alt="Paparan Panel Pentadbir Admin" class="step-shot" />
+      </article>
+    </div>
+
+    <footer class="manual-footer">
+      Platform Pembelajaran Asas Pertolongan Cemas &bull; Politeknik Malaysia METrO Tasek Gelugor
+    </footer>
+  </main>
+</body>
+</html>

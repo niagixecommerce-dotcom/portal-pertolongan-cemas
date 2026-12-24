@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Platform Pembelajaran Asas Pertolongan Cemas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- SVG Reusable Definitions (Ink Splash & Brush Stroke) -->
+  <svg class="svg-defs" aria-hidden="true" width="0" height="0">
+    <defs>
+      <filter id="ink-roughen">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Top Navigation Bar (Visible after registration) -->
+  <header id="top-nav" class="top-nav hidden no-print">
+    <div class="nav-inner">
+      <div class="nav-brand" id="nav-home-btn" role="button" tabindex="0" title="Kembali ke Papan Pemuka">
+        <img src="logo-pmtg.png" alt="Logo Politeknik METrO Tasek Gelugor" class="nav-logo-img" />
+        <span class="brand-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">ASAS PERTOLONGAN CEMAS</span>
+      </div>
+      <div class="nav-user">
+        <div class="user-pill">
+          <span class="user-dot"></span>
+          <span id="nav-user-name">Peserta</span>
+          <span class="user-ic" id="nav-user-ic"></span>
+        </div>
+        <button id="btn-logout" class="btn-ghost-sm" type="button" title="Daftar Peserta Baharu">Tukar Peserta</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-root">
+    <!-- ==================== VIEW 1: REGISTRATION HERO ==================== -->
+    <section id="view-register" class="view active">
+      <div class="hero-canvas">
+        <!-- Decorative Red Ink Splash Top-Left & Bottom-Right (Inspired by Slide 1) -->
+        <div class="ink-splash ink-top-left" aria-hidden="true">
+          <svg viewBox="0 0 500 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M-40,-30 C60,-20 140,20 190,85 C235,142 295,125 335,175 C370,220 310,275 245,270 C180,265 155,335 85,345 C15,355 -50,290 -40,200 Z" fill="#B81422" opacity="0.92"/>
+            <path d="M40,-10 C150,0 240,55 270,130 C295,190 365,200 350,255 C335,305 250,285 190,260 C120,230 50,270 0,220 Z" fill="#8C0D17" opacity="0.72"/>
+            <circle cx="385" cy="145" r="14" fill="#B81422" opacity="0.85"/>
+            <circle cx="415" cy="175" r="7" fill="#C41625" opacity="0.8"/>
+            <circle cx="330" cy="295" r="10" fill="#8C0D17" opacity="0.75"/>
+            <circle cx="210" cy="315" r="6" fill="#B81422" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="ink-splash ink-bottom-right" aria-hidden="true">
+          <svg viewBox="0 0 460 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M490,390 C380,385 310,330 270,270 C230,210 155,220 130,160 C105,100 185,60 250,80 C315,100 340,35 410,45 C480,55 510,150 490,250 Z" fill="#B81422" opacity="0.9"/>
+            <path d="M440,360 C340,340 270,280 245,215 C220,150 165,140 185,95 C205,50 285,80 340,115 C395,150 455,145 470,215 Z" fill="#7A0A14" opacity="0.75"/>
+            <circle cx="105" cy="195" r="11" fill="#B81422" opacity="0.85"/>
+            <circle cx="80" cy="165" r="5" fill="#C41625" opacity="0.75"/>
+            <circle cx="205" cy="55" r="8" fill="#8C0D17" opacity="0.75"/>
+          </svg>
+        </div>
+
+        <div class="register-grid">
+          <!-- Left: Hero Branding -->
+          <div class="hero-copy">
+            <div class="hero-eyebrow">
+              <span class="cross-icon">+</span> <span id="hero-org-badge">PLATFORM PEMBELAJARAN BERMODUL</span>
+            </div>
+            <h1 class="hero-title" id="hero-main-title">ASAS<br />PERTOLONGAN<br />CEMAS</h1>
+            <p class="hero-subtitle" id="hero-main-subtitle">
+              Kuasai kemahiran menyelamat nyawa melalui 5 modul interaktif lengkap dengan nota bergambar, video tutorial CPR &amp; AED, kuiz setiap modul, serta ujian kelayakan sijil.
+            </p>
+            <div class="hero-highlights">
+              <div class="highlight-item">
+                <span class="highlight-num">05</span>
+                <span class="highlight-label">Modul Lengkap</span>
+              </div>
+              <div class="highlight-item">
+                <span class="highlight-num">02</span>
+                <span class="highlight-label">Video Tutorial</span>
+              </div>
+              <div class="highlight-item">
+                <span class="highlight-num">80%</span>
+                <span class="highlight-label">Syarat Lulus Sijil</span>
+              </div>
+            </div>
+            <div class="hero-credits">
+              <span class="credits-label">Dibangunkan oleh:</span>
+              <strong>Pn. Sarah Binti Mahamud</strong>
+              <strong>En Muhammad Khairul Ezad Bin Sulaiman</strong>
+            </div>
+          </div>
+
+          <!-- Right: Registration Card -->
+          <div class="register-card">
+            <div class="login-logo-wrap">
+              <img src="logo-pmtg.png" alt="Logo Politeknik METrO Tasek Gelugor" class="login-logo-img" />
+            </div>
+            <div class="brush-ribbon">
+              <span>PENDAFTARAN PESERTA</span>
+            </div>
+            <p class="card-desc">
+              Sila masukkan nama penuh dan nombor kad pengenalan anda untuk memulakan pembelajaran dan merekodkan kelayakan sijil.
+            </p>
+            <form id="register-form" novalidate>
+              <div class="form-group">
+                <label for="input-name">Nama Penuh (Seperti Dalam MyKad)</label>
+                <input
+                  type="text"
+                  id="input-name"
+                  placeholder="Contoh: AHMAD BIN ALI"
+                  autocomplete="name"
+                  required
+                />
+                <span class="field-error" id="error-name"></span>
+              </div>
+              <div class="form-group">
+                <label for="input-ic">No. Kad Pengenalan (12 Digit)</label>
+                <input
+                  type="text"
+                  id="input-ic"
+                  placeholder="Contoh: 950412-10-5432"
+                  maxlength="14"
+                  inputmode="numeric"
+                  required
+                />
+                <span class="field-hint">Format: XXXXXX-XX-XXXX atau 12 digit tanpa sengkang</span>
+                <span class="field-error" id="error-ic"></span>
+              </div>
+              <button type="submit" class="btn-primary btn-block">
+                MULA PEMBELAJARAN
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </form>
+            <div class="admin-entry-row">
+              <a href="manual.html" target="_blank" rel="noopener noreferrer" class="btn-ghost-sm" style="text-decoration:none;">
+                Manual Pengguna
+              </a>
+              <button type="button" id="btn-open-admin-login" class="btn-ghost-sm">
+                Log Masuk Admin
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: COURSE CONTENT / MODULE MAP ==================== -->
+    <section id="view-dashboard" class="view">
+      <div class="dashboard-layout">
+        <!-- Left Red Ink-Splash Content Banner (Inspired by Slide 2) -->
+        <aside class="content-sidebar">
+          <div class="sidebar-ink-bg" aria-hidden="true">
+            <svg viewBox="0 0 360 520" preserveAspectRatio="none" fill="none">
+              <path d="M-20,-20 L310,-20 C290,75 230,115 260,185 C295,265 215,310 240,385 C265,455 180,500 120,540 L-20,540 Z" fill="#B81422"/>
+              <path d="M-20,60 C110,90 210,40 245,120 C280,200 175,260 215,355 C245,425 140,480 60,540 L-20,540 Z" fill="#8C0D17" opacity="0.75"/>
+            </svg>
+          </div>
+          <div class="sidebar-content">
+            <span class="sidebar-tag">KANDUNGAN KURSUS</span>
+            <h2 class="sidebar-title">CONTENT</h2>
+            <p class="sidebar-desc">
+              Ikuti setiap modul secara berurutan. Selesaikan nota, tonton video tutorial hingga tamat, dan jawab kuiz modul untuk membuka ujian akhir.
+            </p>
+
+            <!-- Overall Progress -->
+            <div class="overall-progress-box">
+              <div class="progress-meta">
+                <span>Kemajuan Keseluruhan</span>
+                <strong id="overall-progress-pct">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="overall-progress-bar" style="width: 0%"></div>
+              </div>
+              <p class="progress-sub" id="overall-progress-text">0 daripada 6 langkah selesai</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right: Numbered Module List (01 - 06) -->
+        <div class="module-list-panel">
+          <div class="panel-header">
+            <h3>Laluan Pembelajaran Bermodul</h3>
+            <span class="status-pill" id="cert-status-pill">Dalam Proses</span>
+          </div>
+
+          <div id="module-cards-container" class="module-cards-grid">
+            <!-- Rendered dynamically by app.js -->
+          </div>
+
+          <!-- Final Exam & Certificate Card -->
+          <div id="final-exam-banner" class="final-exam-card locked">
+            <div class="exam-card-left">
+              <div class="num-circle exam-circle">06</div>
+              <div>
+                <div class="exam-badge-row">
+                  <span class="exam-tag">PENILAIAN AKHIR</span>
+                  <span class="exam-req">Syarat Sijil: &ge; 80% Betul</span>
+                </div>
+                <h4>Ujian Akhir &amp; Pengesahan Sijil</h4>
+                <p id="final-exam-desc">Selesaikan semua 5 modul di atas untuk membuka Ujian Akhir (15 soalan).</p>
+              </div>
+            </div>
+            <div class="exam-card-right">
+              <button id="btn-start-exam" class="btn-primary" type="button" disabled>
+                Terkunci
+              </button>
+              <button id="btn-view-cert" class="btn-outline hidden" type="button">
+                Lihat Borang Sijil
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: MODULE WORKSPACE ==================== -->
+    <section id="view-module" class="view">
+      <div class="module-workspace">
+        <!-- Top Brush Ribbon Header (Inspired by Slide 4-19) -->
+        <div class="workspace-topbar">
+          <button id="btn-back-dashboard" class="btn-ghost-dark" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Kembali ke Kandungan
+          </button>
+          <div class="brush-ribbon workspace-ribbon">
+            <span id="mod-ribbon-title">01 / PRINSIP PERTOLONGAN CEMAS</span>
+          </div>
+          <div class="step-indicator-pills" id="mod-step-pills">
+            <!-- Nota / Video / Kuiz pills -->
+          </div>
+        </div>
+
+        <!-- Module Sub-tabs -->
+        <div class="module-tabs" id="module-tabs">
+          <button class="mod-tab active" data-tab="notes" type="button">
+            <span class="tab-num">1</span> Nota Lengkap
+          </button>
+          <button class="mod-tab hidden" data-tab="video" id="tab-btn-video" type="button">
+            <span class="tab-num">2</span> Video Tutorial
+          </button>
+          <button class="mod-tab" data-tab="quiz" id="tab-btn-quiz" type="button">
+            <span class="tab-num" id="quiz-tab-num">2</span> Kuiz Modul
+          </button>
+        </div>
+
+        <!-- TAB A: NOTES -->
+        <div id="panel-notes" class="mod-panel active">
+          <div id="notes-content" class="notes-canvas">
+            <!-- Structured slide-inspired infographic notes rendered by app.js -->
+          </div>
+          <div class="notes-footer-action">
+            <div class="note-confirm-info">
+              <span class="info-icon">i</span>
+              <span>Pastikan anda membaca dan memahami semua nota di atas sebelum meneruskan ke langkah seterusnya.</span>
+            </div>
+            <button id="btn-complete-notes" class="btn-primary" type="button">
+              Saya Telah Selesai Membaca Nota
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB B: VIDEO TUTORIAL (Modules 4 & 5) -->
+        <div id="panel-video" class="mod-panel">
+          <div class="video-card">
+            <div class="video-header">
+              <div>
+                <span class="video-tag">VIDEO TUTORIAL WAJIB</span>
+                <h3 id="video-title">Tutorial Video</h3>
+                <p id="video-desc">Tonton video tutorial ini hingga selesai untuk membuka Kuiz Modul.</p>
+              </div>
+              <a id="video-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-ghost-dark">
+                Buka di Google Drive &#8599;
+              </a>
+            </div>
+
+            <div class="video-frame-wrapper">
+              <iframe
+                id="video-iframe"
+                src=""
+                allow="autoplay; fullscreen"
+                allowfullscreen
+                title="Video Tutorial Pertolongan Cemas"
+              ></iframe>
+            </div>
+
+            <div class="video-watch-tracker">
+              <div class="tracker-left">
+                <div class="tracker-status-row">
+                  <span id="video-status-badge" class="status-badge pending">Menunggu Pengesahan Tontonan</span>
+                  <span id="video-timer-text" class="timer-text">Sila tonton video sekurang-kurangnya 30 saat...</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="video-progress-bar" style="width: 0%"></div>
+                </div>
+              </div>
+              <button id="btn-confirm-video" class="btn-primary" type="button" disabled>
+                Sahkan Video Selesai Ditonton
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB C: MODULE QUIZ -->
+        <div id="panel-quiz" class="mod-panel">
+          <div class="quiz-container">
+            <div class="quiz-header-box">
+              <span class="quiz-tag">KUIZ KEFAHAMAN MODUL</span>
+              <h3 id="quiz-title">Kuiz Modul</h3>
+              <p>Jawab semua soalan di bawah untuk melengkapkan modul ini dan membuka modul seterusnya.</p>
+            </div>
+            <form id="module-quiz-form">
+              <div id="module-quiz-questions" class="questions-list"></div>
+              <div class="quiz-actions">
+                <button type="submit" class="btn-primary" id="btn-submit-mod-quiz">Hantar Jawapan Kuiz</button>
+              </div>
+            </form>
+            <div id="module-quiz-result" class="quiz-result-box hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: FINAL EXAM ==================== -->
+    <section id="view-exam" class="view">
+      <div class="module-workspace">
+        <div class="workspace-topbar">
+          <button id="btn-exam-back" class="btn-ghost-dark" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Kembali ke Kandungan
+          </button>
+          <div class="brush-ribbon workspace-ribbon">
+            <span>06 / UJIAN AKHIR KELAYAKAN SIJIL</span>
+          </div>
+          <div class="exam-target-badge">Syarat Lulus: &ge; 80% (12/15)</div>
+        </div>
+
+        <div class="quiz-container exam-container">
+          <div class="quiz-header-box">
+            <span class="quiz-tag">PENILAIAN KOMPREHENSIF</span>
+            <h3>Ujian Akhir Asas Pertolongan Cemas</h3>
+            <p>
+              Jawab kesemua <strong>15 soalan</strong> yang merangkumi Prinsip, Tanggungjawab, Tugas, CPR dan AED. Anda perlu mendapat sekurang-kurangnya <strong>80% (12 daripada 15)</strong> untuk layak menerima Borang Pengesahan &amp; Sijil.
+            </p>
+          </div>
+
+          <form id="final-exam-form">
+            <div id="final-exam-questions" class="questions-list"></div>
+            <div class="quiz-actions">
+              <button type="submit" class="btn-primary btn-lg" id="btn-submit-final-exam">
+                Hantar Ujian Akhir
+              </button>
+            </div>
+          </form>
+
+          <div id="final-exam-result" class="quiz-result-box hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: COMPLETION FORM & CERTIFICATE ==================== -->
+    <section id="view-certificate" class="view">
+      <div class="cert-actions-bar no-print">
+        <button id="btn-cert-back" class="btn-ghost-dark" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Kembali ke Kandungan
+        </button>
+        <button id="btn-print-cert" class="btn-primary" type="button">
+          Cetak / Simpan PDF Borang &amp; Sijil
+        </button>
+      </div>
+
+      <div class="certificate-sheet" id="certificate-sheet">
+        <!-- Red Ink Splash Accents (Inspired by Slide 1 & Slide 27) -->
+        <div class="cert-ink-top" aria-hidden="true">
+          <svg viewBox="0 0 800 130" preserveAspectRatio="none" fill="none">
+            <path d="M0,0 L800,0 L800,75 C700,95 620,45 520,85 C420,125 320,55 210,90 C110,120 40,65 0,95 Z" fill="#B81422"/>
+            <path d="M0,0 L650,0 C550,55 440,35 330,70 C210,105 90,45 0,75 Z" fill="#8C0D17" opacity="0.7"/>
+          </svg>
+        </div>
+
+        <div class="cert-body">
+          <div class="cert-header">
+            <img src="logo-pmtg.png" alt="Logo Politeknik METrO Tasek Gelugor" class="cert-logo-img" />
+            <span class="cert-doc-type">BORANG PENGESAHAN TAMAT KURSUS &amp; KELAYAKAN SIJIL</span>
+            <h2>PLATFORM PEMBELAJARAN ASAS PERTOLONGAN CEMAS</h2>
+          </div>
+
+          <div class="cert-declaration">
+            <p>Dengan ini disahkan bahawa peserta di bawah telah melengkapkan kesemua modul pembelajaran, menonton video tutorial yang ditetapkan, dan lulus ujian penilaian akhir:</p>
+          </div>
+
+          <!-- Participant Info Box -->
+          <div class="cert-participant-grid">
+            <div class="cert-info-item">
+              <span class="info-label">NAMA PENUH PESERTA</span>
+              <strong class="info-value" id="cert-name">-</strong>
+            </div>
+            <div class="cert-info-item">
+              <span class="info-label">NO. KAD PENGENALAN</span>
+              <strong class="info-value" id="cert-ic">-</strong>
+            </div>
+            <div class="cert-info-item">
+              <span class="info-label">MARKAH UJIAN AKHIR</span>
+              <strong class="info-value highlight-pass" id="cert-score">-</strong>
+            </div>
+            <div class="cert-info-item">
+              <span class="info-label">STATUS KELAYAKAN</span>
+              <strong class="info-value highlight-pass">LAYAK MENDAPAT SIJIL</strong>
+            </div>
+          </div>
+
+          <!-- Checklist of Completed Steps -->
+          <div class="cert-checklist-box">
+            <h4>REKOD PELENGKAPAN LANGKAH PEMBELAJARAN</h4>
+            <table class="cert-table">
+              <thead>
+                <tr>
+                  <th>Bil</th>
+                  <th>Modul / Penilaian</th>
+                  <th>Aktiviti Diikuti</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="cert-checklist-body">
+                <!-- Populated by app.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Footer Stamp & Verification -->
+          <div class="cert-footer">
+            <div class="cert-meta-col">
+              <span>Tarikh Tamat: <strong id="cert-date">-</strong></span>
+              <span>ID Pengesahan: <strong id="cert-id">-</strong></span>
+            </div>
+            <div class="cert-seal">
+              <div class="seal-ring">
+                <span>DISAHKAN</span>
+                <strong>LULUS &ge; 80%</strong>
+                <span>PERTOLONGAN CEMAS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cert-ink-bottom" aria-hidden="true">
+          <svg viewBox="0 0 800 50" preserveAspectRatio="none" fill="none">
+            <path d="M0,50 L800,50 L800,15 C680,35 550,5 400,25 C250,45 120,10 0,30 Z" fill="#B81422"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Official Uploaded Certificate Download Section (Visible if Admin uploaded a design) -->
+      <div id="official-cert-download-box" class="official-cert-box no-print">
+        <div class="official-cert-header">
+          <div>
+            <span class="quiz-tag">SIJIL PENYERTAAN RASMI</span>
+            <h3>Muat Turun Sijil Digital Anda</h3>
+            <p id="official-cert-status-msg">Sijil rasmi anda sedia untuk dimuat turun menggunakan templat yang disediakan oleh pihak pentadbir.</p>
+          </div>
+          <button id="btn-download-official-cert" class="btn-primary hidden" type="button">
+            Muat Turun Sijil (PNG)
+          </button>
+        </div>
+        <div id="official-cert-preview-wrap" class="official-cert-preview-wrap hidden">
+          <canvas id="cert-render-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: ADMIN DASHBOARD ==================== -->
+    <section id="view-admin" class="view">
+      <div class="admin-workspace">
+        <div class="workspace-topbar">
+          <div>
+            <div class="brush-ribbon workspace-ribbon">
+              <span>PANEL PENTADBIR (ADMIN)</span>
+            </div>
+          </div>
+          <div class="admin-top-actions">
+            <span class="admin-badge-user">admin@pmtg.edu.my</span>
+            <button id="btn-admin-logout" class="btn-ghost-dark" type="button">Log Keluar Admin</button>
+          </div>
+        </div>
+
+        <!-- Admin Tabs -->
+        <div class="module-tabs" id="admin-tabs">
+          <button class="mod-tab active" data-admin-tab="participants" type="button">
+            <span class="tab-num">1</span> Senarai Peserta &amp; Markah
+          </button>
+          <button class="mod-tab" data-admin-tab="platform" type="button">
+            <span class="tab-num">2</span> Maklumat Platform
+          </button>
+          <button class="mod-tab" data-admin-tab="certificate" type="button">
+            <span class="tab-num">3</span> Muat Naik Design Sijil
+          </button>
+        </div>
+
+        <!-- ADMIN TAB 1: PARTICIPANTS & SCORES -->
+        <div id="admin-panel-participants" class="mod-panel active">
+          <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+              <span class="stat-label">Jumlah Peserta Berdaftar</span>
+              <strong class="stat-value" id="stat-total-users">0</strong>
+            </div>
+            <div class="admin-stat-card">
+              <span class="stat-label">Layak Sijil (Lulus &ge; 80%)</span>
+              <strong class="stat-value stat-pass" id="stat-passed-users">0</strong>
+            </div>
+            <div class="admin-stat-card">
+              <span class="stat-label">Dalam Proses Pembelajaran</span>
+              <strong class="stat-value" id="stat-progress-users">0</strong>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h3>Rekod Peserta &amp; Pencapaian</h3>
+                <p>Semua peserta yang berdaftar berserta status modul dan markah Ujian Akhir.</p>
+              </div>
+              <div class="admin-toolbar">
+                <input type="search" id="admin-search-input" class="admin-search" placeholder="Cari nama atau No. IC..." />
+                <button id="btn-export-csv" class="btn-outline" type="button">Eksport CSV</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Bil</th>
+                    <th>Nama Penuh</th>
+                    <th>No. Kad Pengenalan</th>
+                    <th>Modul Selesai</th>
+                    <th>Markah Ujian Akhir</th>
+                    <th>Status Sijil</th>
+                    <th>Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-participants-tbody">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB 2: PLATFORM INFO -->
+        <div id="admin-panel-platform" class="mod-panel">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h3>Tetapan Maklumat Platform</h3>
+                <p>Kemaskini nama platform, penganjur/institusi, dan penerangan yang dipaparkan kepada peserta.</p>
+              </div>
+            </div>
+            <form id="admin-platform-form" class="admin-form-grid">
+              <div class="form-group">
+                <label for="cfg-platform-title">Tajuk Utama Platform</label>
+                <input type="text" id="cfg-platform-title" required />
+              </div>
+              <div class="form-group">
+                <label for="cfg-org-name">Nama Institusi / Penganjur</label>
+                <input type="text" id="cfg-org-name" required />
+              </div>
+              <div class="form-group full-span">
+                <label for="cfg-platform-subtitle">Penerangan Ringkas Platform</label>
+                <textarea id="cfg-platform-subtitle" rows="3" required></textarea>
+              </div>
+              <div class="form-group">
+                <label for="cfg-verifier-name">Nama Penyelaras / Pengesah Sijil</label>
+                <input type="text" id="cfg-verifier-name" placeholder="Contoh: UNIT KESELAMATAN & KESIHATAN PMTG" />
+              </div>
+              <div class="form-actions full-span">
+                <span class="save-feedback" id="platform-save-msg"></span>
+                <button type="submit" class="btn-primary">Simpan Maklumat Platform</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB 3: UPLOAD CERTIFICATE DESIGN -->
+        <div id="admin-panel-certificate" class="mod-panel">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h3>Muat Naik Design Sijil Rasmi</h3>
+                <p>Muat naik imej templat sijil (PNG/JPG). Sistem akan mencetak Nama, No. IC, Markah, Tarikh &amp; ID Pengesahan peserta secara automatik di atas sijil ini apabila peserta layak.</p>
+              </div>
+            </div>
+
+            <div class="cert-upload-layout">
+              <div class="cert-upload-controls">
+                <div class="form-group">
+                  <label for="input-cert-template">Pilih Fail Design Sijil (PNG / JPG)</label>
+                  <input type="file" id="input-cert-template" accept="image/png,image/jpeg,image/webp" />
+                  <span class="field-hint">Disyorkan saiz landskap (cth: 1600 x 1131 px / A4 Landscape).</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="cfg-cert-y">Posisi Menegak Nama &amp; No. IC (<span id="cfg-cert-y-val">33</span>%)</label>
+                  <input type="range" id="cfg-cert-y" min="20" max="80" value="33" />
+                </div>
+
+                <div class="form-group">
+                  <label for="cfg-cert-color">Warna Teks Pada Sijil</label>
+                  <input type="color" id="cfg-cert-color" value="#1e2024" class="color-picker" />
+                </div>
+
+                <div class="cert-btn-row">
+                  <button type="button" id="btn-save-cert-config" class="btn-primary">Simpan Tetapan Sijil</button>
+                  <button type="button" id="btn-remove-cert-template" class="btn-ghost-dark">Padam Templat</button>
+                </div>
+                <span class="save-feedback" id="cert-save-msg"></span>
+              </div>
+
+              <div class="cert-upload-preview">
+                <span class="preview-label">Pratonton Sijil (Contoh Data Peserta)</span>
+                <div id="admin-cert-empty" class="admin-cert-empty">
+                  Tiada design sijil dimuat naik lagi. Sila pilih fail gambar di sebelah kiri.
+                </div>
+                <canvas id="admin-cert-preview-canvas" class="hidden"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: ADMIN LOGIN ==================== -->
+  <div id="modal-admin-login" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="brush-ribbon">
+          <span id="admin-modal-title">LOG MASUK ADMIN</span>
+        </div>
+        <button type="button" id="btn-close-admin-modal" class="modal-close" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="login-logo-wrap" style="margin-bottom:10px;">
+        <img src="logo-pmtg.png" alt="Logo Politeknik METrO Tasek Gelugor" class="login-logo-img" style="max-height:46px;" />
+      </div>
+      <p class="card-desc">Masukkan ID dan kata laluan pentadbir untuk mengurus peserta, maklumat platform, dan templat sijil.</p>
+      <form id="admin-login-form" novalidate>
+        <div class="form-group">
+          <label for="admin-email">ID Pentadbir (E-mel)</label>
+          <input type="email" id="admin-email" placeholder="admin@pmtg.edu.my" required />
+        </div>
+        <div class="form-group">
+          <label for="admin-password">Kata Laluan</label>
+          <input type="password" id="admin-password" placeholder="Masukkan kata laluan" required />
+          <span class="field-error" id="error-admin-login"></span>
+        </div>
+        <button type="submit" class="btn-primary btn-block">Log Masuk ke Panel Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

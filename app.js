@@ -1,0 +1,1179 @@
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'pertolongan_cemas_platform_v1';
+  const PARTICIPANTS_DB_KEY = 'pertolongan_cemas_participants_v1';
+  const SETTINGS_KEY = 'pertolongan_cemas_settings_v1';
+  const ADMIN_EMAIL = 'admin@pmtg.edu.my';
+  const ADMIN_PASS = 'pmtg@2026';
+  const DATA = window.COURSE_DATA;
+
+  const defaultSettings = () => ({
+    platformTitle: 'ASAS PERTOLONGAN CEMAS',
+    orgName: 'PLATFORM PEMBELAJARAN BERMODUL',
+    platformSubtitle:
+      'Kuasai kemahiran menyelamat nyawa melalui 5 modul interaktif lengkap dengan nota bergambar, video tutorial CPR & AED, kuiz setiap modul, serta ujian kelayakan sijil.',
+    verifierName: 'UNIT KESELAMATAN & KESIHATAN',
+    certTemplateDataUrl: '',
+    certTextY: 33,
+    certTextColor: '#1e2024'
+  });
+
+  const defaultState = () => ({
+    user: null, // { name, ic }
+    modules: {
+      1: { notesDone: false, videoDone: true, quizPassed: false, quizScore: null },
+      2: { notesDone: false, videoDone: true, quizPassed: false, quizScore: null },
+      3: { notesDone: false, videoDone: true, quizPassed: false, quizScore: null },
+      4: { notesDone: false, videoDone: false, quizPassed: false, quizScore: null },
+      5: { notesDone: false, videoDone: false, quizPassed: false, quizScore: null }
+    },
+    finalExam: {
+      passed: false,
+      score: null,
+      total: DATA.finalExam.length,
+      percent: null,
+      completedAt: null,
+      certId: null
+    }
+  });
+
+  let state = loadState();
+  let settings = loadSettings();
+  let activeModuleId = null;
+  let videoWatchTimer = null;
+  let videoElapsedSeconds = 0;
+
+  // DOM Elements
+  const views = {
+    register: document.getElementById('view-register'),
+    dashboard: document.getElementById('view-dashboard'),
+    module: document.getElementById('view-module'),
+    exam: document.getElementById('view-exam'),
+    certificate: document.getElementById('view-certificate'),
+    admin: document.getElementById('view-admin')
+  };
+
+  const topNav = document.getElementById('top-nav');
+  const navUserName = document.getElementById('nav-user-name');
+  const navUserIc = document.getElementById('nav-user-ic');
+
+  // ==================== STATE & DB PERSISTENCE ====================
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return { ...defaultState(), ...parsed };
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return defaultSettings();
+      return { ...defaultSettings(), ...JSON.parse(raw) };
+    } catch {
+      return defaultSettings();
+    }
+  }
+
+  function saveSettings() {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    applyPlatformSettings();
+  }
+
+  function loadParticipantsDB() {
+    try {
+      const raw = localStorage.getItem(PARTICIPANTS_DB_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveParticipantsDB(list) {
+    localStorage.setItem(PARTICIPANTS_DB_KEY, JSON.stringify(list));
+  }
+
+  function syncCurrentParticipantToDB() {
+    if (!state.user || !state.user.ic) return;
+    const db = loadParticipantsDB();
+    const completedModulesCount = DATA.modules.filter((m) => isModuleComplete(m.id)).length;
+    const record = {
+      ic: state.user.ic,
+      name: state.user.name,
+      modules: JSON.parse(JSON.stringify(state.modules)),
+      completedModulesCount,
+      finalExam: { ...state.finalExam },
+      updatedAt: new Date().toLocaleString('ms-MY', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      })
+    };
+    const idx = db.findIndex((p) => p.ic === state.user.ic);
+    if (idx >= 0) {
+      db[idx] = record;
+    } else {
+      db.push(record);
+    }
+    saveParticipantsDB(db);
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    syncCurrentParticipantToDB();
+  }
+
+  function applyPlatformSettings() {
+    const orgBadge = document.getElementById('hero-org-badge');
+    const heroTitle = document.getElementById('hero-main-title');
+    const heroSub = document.getElementById('hero-main-subtitle');
+    const brandText = document.querySelector('.brand-text');
+
+    if (orgBadge) orgBadge.textContent = settings.orgName;
+    if (heroTitle) heroTitle.textContent = settings.platformTitle;
+    if (heroSub) heroSub.textContent = settings.platformSubtitle;
+    if (brandText) brandText.textContent = settings.platformTitle;
+  }
+
+  // ==================== VIEW ROUTING ====================
+  function showView(viewName) {
+    stopVideoTimer();
+    Object.entries(views).forEach(([key, el]) => {
+      if (el) el.classList.toggle('active', key === viewName);
+    });
+
+    if (viewName === 'register' || viewName === 'admin') {
+      topNav.classList.add('hidden');
+    } else {
+      topNav.classList.remove('hidden');
+      if (state.user) {
+        navUserName.textContent = state.user.name;
+        navUserIc.textContent = state.user.ic;
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ==================== IC VALIDATION & FORMATTING ====================
+  function formatIC(raw) {
+    const digits = raw.replace(/\D/g, '').slice(0, 12);
+    if (digits.length <= 6) return digits;
+    if (digits.length <= 8) return `${digits.slice(0, 6)}-${digits.slice(6)}`;
+    return `${digits.slice(0, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}`;
+  }
+
+  function isValidIC(ic) {
+    const digits = ic.replace(/\D/g, '');
+    return digits.length === 12;
+  }
+
+  // ==================== REGISTRATION HANDLERS ====================
+  const inputName = document.getElementById('input-name');
+  const inputIc = document.getElementById('input-ic');
+  const errorName = document.getElementById('error-name');
+  const errorIc = document.getElementById('error-ic');
+
+  inputIc.addEventListener('input', (e) => {
+    e.target.value = formatIC(e.target.value);
+  });
+
+  document.getElementById('register-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = inputName.value.trim().toUpperCase();
+    const ic = formatIC(inputIc.value.trim());
+
+    let valid = true;
+    errorName.textContent = '';
+    errorIc.textContent = '';
+
+    if (name.length < 3) {
+      errorName.textContent = 'Sila masukkan nama penuh yang sah (minimum 3 aksara).';
+      valid = false;
+    }
+
+    if (!isValidIC(ic)) {
+      errorIc.textContent = 'No. Kad Pengenalan mesti mengandungi tepat 12 digit.';
+      valid = false;
+    }
+
+    if (!valid) return;
+
+    const existing = loadParticipantsDB().find((p) => p.ic === ic);
+    if (existing) {
+      state = {
+        ...defaultState(),
+        user: { name, ic },
+        modules: { ...defaultState().modules, ...(existing.modules || {}) },
+        finalExam: { ...defaultState().finalExam, ...(existing.finalExam || {}) }
+      };
+    } else {
+      state = defaultState();
+      state.user = { name, ic };
+    }
+
+    saveState();
+    renderDashboard();
+    showView('dashboard');
+  });
+
+  document.getElementById('btn-logout').addEventListener('click', () => {
+    const confirmed = window.confirm(
+      'Adakah anda pasti mahu menukar peserta? Rekod kemajuan peserta semasa akan disimpan dan anda boleh log masuk semula menggunakan No. Kad Pengenalan yang sama.'
+    );
+    if (!confirmed) return;
+    syncCurrentParticipantToDB();
+    localStorage.removeItem(STORAGE_KEY);
+    state = defaultState();
+    inputName.value = '';
+    inputIc.value = '';
+    showView('register');
+  });
+
+  document.getElementById('nav-home-btn').addEventListener('click', () => {
+    if (!state.user) return;
+    renderDashboard();
+    showView('dashboard');
+  });
+
+  // ==================== MODULE HELPERS ====================
+  function isModuleComplete(modId) {
+    const modMeta = DATA.modules.find((m) => m.id === modId);
+    const modState = state.modules[modId];
+    if (!modMeta || !modState) return false;
+    const videoOk = modMeta.hasVideo ? modState.videoDone : true;
+    return modState.notesDone && videoOk && modState.quizPassed;
+  }
+
+  function isModuleUnlocked(modId) {
+    if (modId === 1) return true;
+    return isModuleComplete(modId - 1);
+  }
+
+  function areAllModulesComplete() {
+    return DATA.modules.every((m) => isModuleComplete(m.id));
+  }
+
+  // ==================== DASHBOARD RENDERING ====================
+  function renderDashboard() {
+    const container = document.getElementById('module-cards-container');
+    container.innerHTML = '';
+
+    let completedCount = 0;
+
+    DATA.modules.forEach((mod) => {
+      const unlocked = isModuleUnlocked(mod.id);
+      const completed = isModuleComplete(mod.id);
+      const modState = state.modules[mod.id];
+
+      if (completed) completedCount += 1;
+
+      const card = document.createElement('div');
+      card.className = `module-row-card ${completed ? 'completed' : unlocked ? 'unlocked' : 'locked'}`;
+
+      const videoPill = mod.hasVideo
+        ? `<span class="mini-tag ${modState.videoDone ? 'done' : 'video-tag-pill'}">${
+            modState.videoDone ? '✓ Video Ditonton' : '▶ Video Tutorial'
+          }</span>`
+        : '';
+
+      const btnLabel = completed ? 'Ulang Kaji' : unlocked ? 'Mula Modul' : 'Terkunci';
+
+      card.innerHTML = `
+        <div class="mod-left">
+          <div class="num-circle">${completed ? '✓' : mod.code}</div>
+          <div class="mod-info">
+            <h4>${mod.title}</h4>
+            <p>${mod.summary}</p>
+            <div class="mod-tags">
+              <span class="mini-tag ${modState.notesDone ? 'done' : ''}">${
+                modState.notesDone ? '✓ Nota Selesai' : 'Nota Lengkap'
+              }</span>
+              ${videoPill}
+              <span class="mini-tag ${modState.quizPassed ? 'done' : ''}">${
+                modState.quizPassed ? `✓ Kuiz (${modState.quizScore}%)` : 'Kuiz Modul'
+              }</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <button class="btn-primary" type="button" ${unlocked ? '' : 'disabled'}>
+            ${btnLabel}
+          </button>
+        </div>
+      `;
+
+      if (unlocked) {
+        card.querySelector('button').addEventListener('click', () => openModule(mod.id));
+      }
+
+      container.appendChild(card);
+    });
+
+    // Final Exam & Progress
+    const allDone = areAllModulesComplete();
+    const totalSteps = DATA.modules.length + 1;
+    const doneSteps = completedCount + (state.finalExam.passed ? 1 : 0);
+    const pct = Math.round((doneSteps / totalSteps) * 100);
+
+    document.getElementById('overall-progress-pct').textContent = `${pct}%`;
+    document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+    document.getElementById('overall-progress-text').textContent = `${doneSteps} daripada ${totalSteps} langkah selesai`;
+
+    const statusPill = document.getElementById('cert-status-pill');
+    const examBanner = document.getElementById('final-exam-banner');
+    const btnStartExam = document.getElementById('btn-start-exam');
+    const btnViewCert = document.getElementById('btn-view-cert');
+    const examDesc = document.getElementById('final-exam-desc');
+
+    if (state.finalExam.passed) {
+      statusPill.textContent = 'Layak Sijil (Lulus)';
+      statusPill.classList.add('passed');
+      examBanner.classList.remove('locked');
+      btnStartExam.disabled = false;
+      btnStartExam.textContent = 'Ulang Ujian';
+      btnViewCert.classList.remove('hidden');
+      examDesc.textContent = `Anda telah lulus Ujian Akhir dengan markah ${state.finalExam.percent}% (${state.finalExam.score}/${state.finalExam.total}).`;
+    } else if (allDone) {
+      statusPill.textContent = 'Sedia Untuk Ujian Akhir';
+      statusPill.classList.remove('passed');
+      examBanner.classList.remove('locked');
+      btnStartExam.disabled = false;
+      btnStartExam.textContent = 'Mula Ujian Akhir';
+      btnViewCert.classList.add('hidden');
+      examDesc.textContent = 'Semua 5 modul selesai! Jawab 15 soalan dan capai sekurang-kurangnya 80% untuk sijil.';
+    } else {
+      statusPill.textContent = 'Dalam Proses';
+      statusPill.classList.remove('passed');
+      examBanner.classList.add('locked');
+      btnStartExam.disabled = true;
+      btnStartExam.textContent = 'Terkunci';
+      btnViewCert.classList.add('hidden');
+      examDesc.textContent = 'Selesaikan semua 5 modul di atas untuk membuka Ujian Akhir (15 soalan).';
+    }
+  }
+
+  // ==================== MODULE WORKSPACE ====================
+  function openModule(modId) {
+    activeModuleId = modId;
+    const mod = DATA.modules.find((m) => m.id === modId);
+    const modState = state.modules[modId];
+
+    document.getElementById('mod-ribbon-title').textContent = `${mod.code} / ${mod.shortTitle}`;
+
+    // Configure tabs
+    const tabVideo = document.getElementById('tab-btn-video');
+    const quizTabNum = document.getElementById('quiz-tab-num');
+    if (mod.hasVideo) {
+      tabVideo.classList.remove('hidden');
+      quizTabNum.textContent = '3';
+    } else {
+      tabVideo.classList.add('hidden');
+      quizTabNum.textContent = '2';
+    }
+
+    renderModuleNotes(mod);
+    if (mod.hasVideo) renderModuleVideo(mod);
+    renderModuleQuiz(mod);
+    updateModuleTabsAndPills(mod, modState);
+
+    switchModuleTab('notes');
+    showView('module');
+  }
+
+  function updateModuleTabsAndPills(mod, modState) {
+    const tabVideo = document.getElementById('tab-btn-video');
+    const tabQuiz = document.getElementById('tab-btn-quiz');
+
+    if (mod.hasVideo) {
+      tabVideo.disabled = !modState.notesDone;
+      tabQuiz.disabled = !(modState.notesDone && modState.videoDone);
+    } else {
+      tabQuiz.disabled = !modState.notesDone;
+    }
+
+    const pills = document.getElementById('mod-step-pills');
+    pills.innerHTML = `
+      <span class="step-pill ${modState.notesDone ? 'done' : ''}">Nota ${modState.notesDone ? '✓' : ''}</span>
+      ${mod.hasVideo ? `<span class="step-pill ${modState.videoDone ? 'done' : ''}">Video ${modState.videoDone ? '✓' : ''}</span>` : ''}
+      <span class="step-pill ${modState.quizPassed ? 'done' : ''}">Kuiz ${modState.quizPassed ? '✓' : ''}</span>
+    `;
+  }
+
+  function switchModuleTab(tabName) {
+    document.querySelectorAll('.mod-tab').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    document.querySelectorAll('.mod-panel').forEach((panel) => {
+      panel.classList.toggle('active', panel.id === `panel-${tabName}`);
+    });
+
+    const mod = DATA.modules.find((m) => m.id === activeModuleId);
+    if (tabName === 'video' && mod && mod.hasVideo && !state.modules[mod.id].videoDone) {
+      startVideoWatchTimer();
+    } else {
+      stopVideoTimer();
+    }
+  }
+
+  document.querySelectorAll('.mod-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      switchModuleTab(btn.dataset.tab);
+    });
+  });
+
+  document.getElementById('btn-back-dashboard').addEventListener('click', () => {
+    renderDashboard();
+    showView('dashboard');
+  });
+
+  // ==================== NOTES RENDERING ====================
+  function renderModuleNotes(mod) {
+    const container = document.getElementById('notes-content');
+    container.innerHTML = '';
+
+    mod.notes.forEach((section) => {
+      const card = document.createElement('div');
+      card.className = 'note-slide-card';
+
+      const renderBullets = (bullets) =>
+        bullets && bullets.length
+          ? `<ul class="info-bullets">${bullets.map((b) => `<li>${b}</li>`).join('')}</ul>`
+          : '';
+
+      let bodyHtml = '';
+      if (section.layout === 'timeline') {
+        bodyHtml = `<div class="timeline-list">
+          ${section.items
+            .map(
+              (item) => `
+              <div class="timeline-step">
+                <strong>${item.title}</strong>
+                <span>${item.text}</span>
+                ${renderBullets(item.bullets)}
+              </div>`
+            )
+            .join('')}
+        </div>`;
+      } else {
+        const gridClass = section.layout === 'grid-3' ? 'info-grid-3' : 'info-grid-2';
+        bodyHtml = `<div class="${gridClass}">
+          ${section.items
+            .map(
+              (item) => `
+              <div class="info-box">
+                <h4>${item.title}</h4>
+                <p>${item.text}</p>
+                ${renderBullets(item.bullets)}
+              </div>`
+            )
+            .join('')}
+        </div>`;
+      }
+
+      const calloutHtml = section.callout
+        ? `<div class="callout-warning"><strong>Penting:</strong> ${section.callout}</div>`
+        : '';
+
+      card.innerHTML = `
+        <div class="note-slide-header">
+          <span class="slide-badge">${section.badge}</span>
+          <h3>${section.title}</h3>
+        </div>
+        <p class="note-lead">${section.lead}</p>
+        ${bodyHtml}
+        ${calloutHtml}
+      `;
+
+      container.appendChild(card);
+    });
+
+    const btnCompleteNotes = document.getElementById('btn-complete-notes');
+    const modState = state.modules[mod.id];
+    btnCompleteNotes.textContent = modState.notesDone
+      ? mod.hasVideo
+        ? 'Nota Selesai — Teruskan ke Video Tutorial →'
+        : 'Nota Selesai — Teruskan ke Kuiz Modul →'
+      : 'Saya Telah Selesai Membaca Nota';
+  }
+
+  document.getElementById('btn-complete-notes').addEventListener('click', () => {
+    const mod = DATA.modules.find((m) => m.id === activeModuleId);
+    state.modules[mod.id].notesDone = true;
+    saveState();
+    updateModuleTabsAndPills(mod, state.modules[mod.id]);
+    switchModuleTab(mod.hasVideo ? 'video' : 'quiz');
+  });
+
+  // ==================== VIDEO TUTORIAL & WATCH TRACKER ====================
+  function renderModuleVideo(mod) {
+    document.getElementById('video-title').textContent = mod.video.title;
+    document.getElementById('video-desc').textContent = mod.video.description;
+    document.getElementById('video-external-link').href = mod.video.externalUrl;
+
+    const iframe = document.getElementById('video-iframe');
+    if (iframe.src !== mod.video.embedUrl) {
+      iframe.src = mod.video.embedUrl;
+    }
+
+    const modState = state.modules[mod.id];
+    const badge = document.getElementById('video-status-badge');
+    const timerText = document.getElementById('video-timer-text');
+    const bar = document.getElementById('video-progress-bar');
+    const btnConfirm = document.getElementById('btn-confirm-video');
+
+    if (modState.videoDone) {
+      badge.textContent = 'Video Selesai Ditonton';
+      badge.className = 'status-badge ready';
+      timerText.textContent = 'Pengesahan tontonan telah direkodkan.';
+      bar.style.width = '100%';
+      btnConfirm.disabled = false;
+      btnConfirm.textContent = 'Teruskan ke Kuiz Modul →';
+    } else {
+      videoElapsedSeconds = 0;
+      badge.textContent = 'Menunggu Pengesahan Tontonan';
+      badge.className = 'status-badge pending';
+      timerText.textContent = `Sila tonton video sekurang-kurangnya ${DATA.videoMinWatchSeconds} saat...`;
+      bar.style.width = '0%';
+      btnConfirm.disabled = true;
+      btnConfirm.textContent = 'Sahkan Video Selesai Ditonton';
+    }
+  }
+
+  function startVideoWatchTimer() {
+    stopVideoTimer();
+    const minSec = DATA.videoMinWatchSeconds;
+    const badge = document.getElementById('video-status-badge');
+    const timerText = document.getElementById('video-timer-text');
+    const bar = document.getElementById('video-progress-bar');
+    const btnConfirm = document.getElementById('btn-confirm-video');
+
+    videoWatchTimer = setInterval(() => {
+      if (document.hidden) return;
+      videoElapsedSeconds += 1;
+      const pct = Math.min(100, Math.round((videoElapsedSeconds / minSec) * 100));
+      bar.style.width = `${pct}%`;
+
+      if (videoElapsedSeconds >= minSec) {
+        stopVideoTimer();
+        badge.textContent = 'Sedia Untuk Pengesahan';
+        badge.className = 'status-badge ready';
+        timerText.textContent = 'Sila klik butang pengesahan setelah anda habis menonton video.';
+        btnConfirm.disabled = false;
+      } else {
+        const rem = minSec - videoElapsedSeconds;
+        timerText.textContent = `Sedang menjejak tontonan aktif... (${rem} saat lagi)`;
+      }
+    }, 1000);
+  }
+
+  function stopVideoTimer() {
+    if (videoWatchTimer) {
+      clearInterval(videoWatchTimer);
+      videoWatchTimer = null;
+    }
+  }
+
+  document.getElementById('btn-confirm-video').addEventListener('click', () => {
+    const mod = DATA.modules.find((m) => m.id === activeModuleId);
+    state.modules[mod.id].videoDone = true;
+    saveState();
+    renderModuleVideo(mod);
+    updateModuleTabsAndPills(mod, state.modules[mod.id]);
+    switchModuleTab('quiz');
+  });
+
+  // ==================== MODULE QUIZ ====================
+  function renderModuleQuiz(mod) {
+    document.getElementById('quiz-title').textContent = `Kuiz Modul ${mod.code}: ${mod.title}`;
+    const qContainer = document.getElementById('module-quiz-questions');
+    const resultBox = document.getElementById('module-quiz-result');
+    resultBox.classList.add('hidden');
+    resultBox.innerHTML = '';
+
+    qContainer.innerHTML = mod.quiz
+      .map(
+        (q, idx) => `
+        <div class="question-card" data-qidx="${idx}">
+          <p class="q-title">${idx + 1}. ${q.question}</p>
+          <div class="q-options">
+            ${q.options
+              .map(
+                (opt, oIdx) => `
+                <label class="q-option">
+                  <input type="radio" name="mod-q-${idx}" value="${oIdx}" required />
+                  <span>${opt}</span>
+                </label>`
+              )
+              .join('')}
+          </div>
+        </div>`
+      )
+      .join('');
+  }
+
+  document.getElementById('module-quiz-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const mod = DATA.modules.find((m) => m.id === activeModuleId);
+    let correct = 0;
+
+    mod.quiz.forEach((q, idx) => {
+      const card = document.querySelector(`#module-quiz-questions .question-card[data-qidx="${idx}"]`);
+      const selected = document.querySelector(`input[name="mod-q-${idx}"]:checked`);
+      const val = selected ? Number(selected.value) : -1;
+      card.classList.remove('correct', 'incorrect');
+      if (val === q.correctIndex) {
+        correct += 1;
+        card.classList.add('correct');
+      } else {
+        card.classList.add('incorrect');
+      }
+    });
+
+    const total = mod.quiz.length;
+    const pct = Math.round((correct / total) * 100);
+    const passed = pct >= 75; // Sekurang-kurangnya 3/4 betul untuk kuiz modul
+
+    const resultBox = document.getElementById('module-quiz-result');
+    resultBox.classList.remove('hidden', 'pass', 'fail');
+
+    if (passed) {
+      state.modules[mod.id].quizPassed = true;
+      state.modules[mod.id].quizScore = pct;
+      saveState();
+      updateModuleTabsAndPills(mod, state.modules[mod.id]);
+
+      const nextMod = DATA.modules.find((m) => m.id === mod.id + 1);
+      resultBox.classList.add('pass');
+      resultBox.innerHTML = `
+        <h4>Tahniah! Kuiz Modul ${mod.code} Lulus (${pct}%)</h4>
+        <p>Anda menjawab ${correct} daripada ${total} soalan dengan betul. ${
+          nextMod
+            ? `Modul ${nextMod.code} (${nextMod.title}) kini telah dibuka!`
+            : 'Semua 5 modul telah selesai! Anda kini layak menduduki Ujian Akhir.'
+        }</p>
+        <div class="result-actions">
+          <button type="button" class="btn-outline" id="btn-mod-back-dash">Kembali ke Kandungan</button>
+          ${
+            nextMod
+              ? `<button type="button" class="btn-primary" id="btn-mod-next">Terus ke Modul ${nextMod.code} →</button>`
+              : `<button type="button" class="btn-primary" id="btn-mod-to-exam">Mula Ujian Akhir →</button>`
+          }
+        </div>
+      `;
+
+      document.getElementById('btn-mod-back-dash').addEventListener('click', () => {
+        renderDashboard();
+        showView('dashboard');
+      });
+
+      if (nextMod) {
+        document.getElementById('btn-mod-next').addEventListener('click', () => openModule(nextMod.id));
+      } else {
+        document.getElementById('btn-mod-to-exam').addEventListener('click', openFinalExam);
+      }
+    } else {
+      resultBox.classList.add('fail');
+      resultBox.innerHTML = `
+        <h4>Belum Mencapai Tahap Lulus (${pct}%)</h4>
+        <p>Anda menjawab ${correct} daripada ${total} soalan dengan betul. Sila capai sekurang-kurangnya 75% (3/4) untuk membuka modul seterusnya.</p>
+        <div class="result-actions">
+          <button type="button" class="btn-outline" id="btn-mod-retry">Cuba Semula Kuiz</button>
+        </div>
+      `;
+      document.getElementById('btn-mod-retry').addEventListener('click', () => renderModuleQuiz(mod));
+    }
+  });
+
+  // ==================== FINAL EXAM (SYARAT >= 80%) ====================
+  function openFinalExam() {
+    if (!areAllModulesComplete()) return;
+    const container = document.getElementById('final-exam-questions');
+    const resultBox = document.getElementById('final-exam-result');
+    resultBox.classList.add('hidden');
+    resultBox.innerHTML = '';
+
+    container.innerHTML = DATA.finalExam
+      .map(
+        (q, idx) => `
+        <div class="question-card" data-exam-qidx="${idx}">
+          <p class="q-title">${q.question}</p>
+          <div class="q-options">
+            ${q.options
+              .map(
+                (opt, oIdx) => `
+                <label class="q-option">
+                  <input type="radio" name="exam-q-${idx}" value="${oIdx}" required />
+                  <span>${opt}</span>
+                </label>`
+              )
+              .join('')}
+          </div>
+        </div>`
+      )
+      .join('');
+
+    showView('exam');
+  }
+
+  document.getElementById('btn-start-exam').addEventListener('click', openFinalExam);
+  document.getElementById('btn-exam-back').addEventListener('click', () => {
+    renderDashboard();
+    showView('dashboard');
+  });
+
+  document.getElementById('final-exam-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    let correct = 0;
+
+    DATA.finalExam.forEach((q, idx) => {
+      const card = document.querySelector(`#final-exam-questions .question-card[data-exam-qidx="${idx}"]`);
+      const selected = document.querySelector(`input[name="exam-q-${idx}"]:checked`);
+      const val = selected ? Number(selected.value) : -1;
+      card.classList.remove('correct', 'incorrect');
+      if (val === q.correctIndex) {
+        correct += 1;
+        card.classList.add('correct');
+      } else {
+        card.classList.add('incorrect');
+      }
+    });
+
+    const total = DATA.finalExam.length;
+    const percent = Math.round((correct / total) * 100);
+    const passed = percent >= DATA.passingScorePercent;
+
+    const resultBox = document.getElementById('final-exam-result');
+    resultBox.classList.remove('hidden', 'pass', 'fail');
+
+    if (passed) {
+      const now = new Date();
+      const certId = `PC-${now.getFullYear()}-${String(Math.floor(100000 + Math.random() * 900000))}`;
+      state.finalExam = {
+        passed: true,
+        score: correct,
+        total,
+        percent,
+        completedAt: now.toLocaleString('ms-MY', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }),
+        certId: state.finalExam.certId || certId
+      };
+      saveState();
+
+      resultBox.classList.add('pass');
+      resultBox.innerHTML = `
+        <h4>TAHNIAH! ANDA LULUS UJIAN AKHIR (${percent}%)</h4>
+        <p>Anda berjaya menjawab <strong>${correct} daripada ${total}</strong> soalan dengan betul (melepasi syarat minimum 80%). Borang Pengesahan Kelayakan Sijil anda telah dijana.</p>
+        <div class="result-actions">
+          <button type="button" class="btn-primary btn-lg" id="btn-go-cert">Buka Borang Pengesahan &amp; Sijil →</button>
+        </div>
+      `;
+      document.getElementById('btn-go-cert').addEventListener('click', openCertificate);
+    } else {
+      resultBox.classList.add('fail');
+      resultBox.innerHTML = `
+        <h4>TIDAK MENCAPAI SYARAT KELAYAKAN (${percent}%)</h4>
+        <p>Markah anda ialah <strong>${correct}/${total} (${percent}%)</strong>. Syarat kelayakan sijil memerlukan sekurang-kurangnya <strong>80% (12/15)</strong> jawapan betul. Sila ulang kaji nota dan cuba semula.</p>
+        <div class="result-actions">
+          <button type="button" class="btn-outline" id="btn-exam-dash">Ulang Kaji Modul</button>
+          <button type="button" class="btn-primary" id="btn-exam-retry">Ulang Ujian Akhir</button>
+        </div>
+      `;
+      document.getElementById('btn-exam-dash').addEventListener('click', () => {
+        renderDashboard();
+        showView('dashboard');
+      });
+      document.getElementById('btn-exam-retry').addEventListener('click', openFinalExam);
+    }
+  });
+
+  // ==================== CERTIFICATE / COMPLETION FORM ====================
+  function openCertificate() {
+    if (!state.finalExam.passed || !areAllModulesComplete()) return;
+
+    document.getElementById('cert-name').textContent = state.user.name;
+    document.getElementById('cert-ic').textContent = state.user.ic;
+    document.getElementById('cert-score').textContent = `${state.finalExam.percent}% (${state.finalExam.score}/${state.finalExam.total} Betul)`;
+    document.getElementById('cert-date').textContent = state.finalExam.completedAt;
+    document.getElementById('cert-id').textContent = state.finalExam.certId;
+
+    const tbody = document.getElementById('cert-checklist-body');
+    const rows = DATA.modules.map((mod) => {
+      const mState = state.modules[mod.id];
+      const activities = mod.hasVideo
+        ? `Nota Lengkap, Video Tutorial, Kuiz (${mState.quizScore}%)`
+        : `Nota Lengkap, Kuiz (${mState.quizScore}%)`;
+      return `
+        <tr>
+          <td>${mod.code}</td>
+          <td>${mod.title}</td>
+          <td>${activities}</td>
+          <td><span class="cert-status-ok">✓ Selesai</span></td>
+        </tr>
+      `;
+    });
+
+    rows.push(`
+      <tr>
+        <td>06</td>
+        <td>Ujian Akhir Kelayakan Sijil</td>
+        <td>15 Soalan Penilaian (${state.finalExam.percent}%)</td>
+        <td><span class="cert-status-ok">✓ Lulus (&ge; 80%)</span></td>
+      </tr>
+    `);
+
+    tbody.innerHTML = rows.join('');
+    renderParticipantOfficialCert();
+    showView('certificate');
+  }
+
+  function renderUploadedCertificateToCanvas(canvas, participantData) {
+    if (!canvas || !settings.certTemplateDataUrl) return;
+    const img = new Image();
+    img.onload = () => {
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+
+      const centerX = canvas.width / 2;
+      const baseY = (settings.certTextY / 100) * canvas.height;
+      const color = settings.certTextColor || '#1e2024';
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = color;
+
+      // Auto-fit Nama Penuh supaya sentiasa muat dalam bingkai sijil
+      const maxTextWidth = canvas.width * 0.78;
+      let nameFontSize = Math.max(22, Math.round(canvas.width * 0.036));
+      ctx.font = `700 ${nameFontSize}px "Plus Jakarta Sans", "Oswald", sans-serif`;
+      while (ctx.measureText(participantData.name).width > maxTextWidth && nameFontSize > 16) {
+        nameFontSize -= 2;
+        ctx.font = `700 ${nameFontSize}px "Plus Jakarta Sans", "Oswald", sans-serif`;
+      }
+      ctx.fillText(participantData.name, centerX, baseY);
+
+      // No. Kad Pengenalan tepat di bawah Nama Penuh
+      const icFontSize = Math.max(15, Math.round(canvas.width * 0.021));
+      ctx.font = `600 ${icFontSize}px "Plus Jakarta Sans", sans-serif`;
+      ctx.fillText(`(${participantData.ic})`, centerX, baseY + nameFontSize * 1.15);
+    };
+    img.src = settings.certTemplateDataUrl;
+  }
+
+  function renderParticipantOfficialCert() {
+    const statusMsg = document.getElementById('official-cert-status-msg');
+    const btnDownload = document.getElementById('btn-download-official-cert');
+    const previewWrap = document.getElementById('official-cert-preview-wrap');
+    const canvas = document.getElementById('cert-render-canvas');
+
+    if (settings.certTemplateDataUrl) {
+      statusMsg.textContent = 'Sijil rasmi anda sedia untuk dimuat turun menggunakan templat yang disediakan oleh pihak pentadbir.';
+      btnDownload.classList.remove('hidden');
+      previewWrap.classList.remove('hidden');
+      renderUploadedCertificateToCanvas(canvas, {
+        name: state.user.name,
+        ic: state.user.ic,
+        percent: state.finalExam.percent,
+        date: state.finalExam.completedAt,
+        certId: state.finalExam.certId
+      });
+    } else {
+      statusMsg.textContent = 'Templat design sijil rasmi belum dimuat naik oleh admin. Anda boleh mencetak Borang Pengesahan di atas sebagai bukti kelayakan.';
+      btnDownload.classList.add('hidden');
+      previewWrap.classList.add('hidden');
+    }
+  }
+
+  document.getElementById('btn-download-official-cert').addEventListener('click', () => {
+    const canvas = document.getElementById('cert-render-canvas');
+    if (!canvas || !settings.certTemplateDataUrl) return;
+    const link = document.createElement('a');
+    const safeName = state.user.name.replace(/[^A-Z0-9]+/gi, '_');
+    link.download = `Sijil_Pertolongan_Cemas_${safeName}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+
+  document.getElementById('btn-view-cert').addEventListener('click', openCertificate);
+  document.getElementById('btn-cert-back').addEventListener('click', () => {
+    renderDashboard();
+    showView('dashboard');
+  });
+  document.getElementById('btn-print-cert').addEventListener('click', () => {
+    window.print();
+  });
+
+  // ==================== ADMIN LOGIN & DASHBOARD ====================
+  const adminModal = document.getElementById('modal-admin-login');
+  const adminEmailInput = document.getElementById('admin-email');
+  const adminPassInput = document.getElementById('admin-password');
+  const adminLoginError = document.getElementById('error-admin-login');
+
+  document.getElementById('btn-open-admin-login').addEventListener('click', () => {
+    adminLoginError.textContent = '';
+    adminEmailInput.value = '';
+    adminPassInput.value = '';
+    adminModal.classList.remove('hidden');
+    adminEmailInput.focus();
+  });
+
+  document.getElementById('btn-close-admin-modal').addEventListener('click', () => {
+    adminModal.classList.add('hidden');
+  });
+
+  adminModal.addEventListener('click', (e) => {
+    if (e.target === adminModal) adminModal.classList.add('hidden');
+  });
+
+  document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = adminEmailInput.value.trim().toLowerCase();
+    const pass = adminPassInput.value;
+
+    if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
+      adminLoginError.textContent = '';
+      adminModal.classList.add('hidden');
+      openAdminDashboard();
+    } else {
+      adminLoginError.textContent = 'ID Pentadbir atau kata laluan tidak sah.';
+    }
+  });
+
+  document.getElementById('btn-admin-logout').addEventListener('click', () => {
+    showView('register');
+  });
+
+  // Admin Tab Switching
+  document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.adminTab;
+      document.querySelectorAll('[data-admin-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#view-admin .mod-panel').forEach((p) => {
+        p.classList.toggle('active', p.id === `admin-panel-${target}`);
+      });
+    });
+  });
+
+  function openAdminDashboard() {
+    syncCurrentParticipantToDB();
+    renderAdminParticipants();
+    loadAdminPlatformForm();
+    loadAdminCertForm();
+    showView('admin');
+  }
+
+  function renderAdminParticipants(filterText = '') {
+    const db = loadParticipantsDB();
+    const query = filterText.trim().toLowerCase();
+    const filtered = query
+      ? db.filter((p) => p.name.toLowerCase().includes(query) || p.ic.toLowerCase().includes(query))
+      : db;
+
+    const total = db.length;
+    const passed = db.filter((p) => p.finalExam && p.finalExam.passed).length;
+    document.getElementById('stat-total-users').textContent = total;
+    document.getElementById('stat-passed-users').textContent = passed;
+    document.getElementById('stat-progress-users').textContent = total - passed;
+
+    const tbody = document.getElementById('admin-participants-tbody');
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#6b7280;padding:24px;">Tiada rekod peserta ditemui.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map((p, idx) => {
+        const modCount = p.completedModulesCount || 0;
+        const examText =
+          p.finalExam && p.finalExam.percent !== null
+            ? `${p.finalExam.percent}% (${p.finalExam.score}/${p.finalExam.total})`
+            : 'Belum Diambil';
+        const statusBadge =
+          p.finalExam && p.finalExam.passed
+            ? `<span class="cert-status-ok">✓ Layak Sijil</span>`
+            : `<span class="mini-tag">Dalam Proses</span>`;
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${p.name}</strong><br><small style="color:#6b7280;">Kemaskini: ${p.updatedAt || '-'}</small></td>
+            <td>${p.ic}</td>
+            <td>${modCount} / ${DATA.modules.length} Modul</td>
+            <td>${examText}</td>
+            <td>${statusBadge}</td>
+            <td><button type="button" class="btn-ghost-sm btn-del-participant" data-ic="${p.ic}">Padam</button></td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    tbody.querySelectorAll('.btn-del-participant').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const icToDel = btn.dataset.ic;
+        if (!window.confirm(`Padam rekod peserta ${icToDel}?`)) return;
+        const updated = loadParticipantsDB().filter((p) => p.ic !== icToDel);
+        saveParticipantsDB(updated);
+        if (state.user && state.user.ic === icToDel) {
+          localStorage.removeItem(STORAGE_KEY);
+          state = defaultState();
+        }
+        renderAdminParticipants(document.getElementById('admin-search-input').value);
+      });
+    });
+  }
+
+  document.getElementById('admin-search-input').addEventListener('input', (e) => {
+    renderAdminParticipants(e.target.value);
+  });
+
+  document.getElementById('btn-export-csv').addEventListener('click', () => {
+    const db = loadParticipantsDB();
+    if (db.length === 0) {
+      window.alert('Tiada data peserta untuk dieksport.');
+      return;
+    }
+    const header = ['Bil', 'Nama Penuh', 'No Kad Pengenalan', 'Modul Selesai', 'Markah Ujian (%)', 'Status Sijil', 'ID Sijil', 'Tarikh Tamat'];
+    const rows = db.map((p, i) => [
+      i + 1,
+      `"${p.name}"`,
+      `"${p.ic}"`,
+      `${p.completedModulesCount || 0}/${DATA.modules.length}`,
+      p.finalExam && p.finalExam.percent !== null ? p.finalExam.percent : '-',
+      p.finalExam && p.finalExam.passed ? 'LAYAK SIJIL' : 'BELUM LULUS',
+      p.finalExam && p.finalExam.certId ? p.finalExam.certId : '-',
+      p.finalExam && p.finalExam.completedAt ? `"${p.finalExam.completedAt}"` : '-'
+    ]);
+    const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Rekod_Peserta_Pertolongan_Cemas.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Admin Platform Settings
+  function loadAdminPlatformForm() {
+    document.getElementById('cfg-platform-title').value = settings.platformTitle;
+    document.getElementById('cfg-org-name').value = settings.orgName;
+    document.getElementById('cfg-platform-subtitle').value = settings.platformSubtitle;
+    document.getElementById('cfg-verifier-name').value = settings.verifierName;
+    document.getElementById('platform-save-msg').textContent = '';
+  }
+
+  document.getElementById('admin-platform-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    settings.platformTitle = document.getElementById('cfg-platform-title').value.trim();
+    settings.orgName = document.getElementById('cfg-org-name').value.trim();
+    settings.platformSubtitle = document.getElementById('cfg-platform-subtitle').value.trim();
+    settings.verifierName = document.getElementById('cfg-verifier-name').value.trim();
+    saveSettings();
+    document.getElementById('platform-save-msg').textContent = '✓ Maklumat platform berjaya disimpan!';
+  });
+
+  // Admin Certificate Design Upload & Preview
+  function loadAdminCertForm() {
+    const ySlider = document.getElementById('cfg-cert-y');
+    const yVal = document.getElementById('cfg-cert-y-val');
+    const colorInput = document.getElementById('cfg-cert-color');
+    ySlider.value = settings.certTextY;
+    yVal.textContent = settings.certTextY;
+    colorInput.value = settings.certTextColor;
+    document.getElementById('cert-save-msg').textContent = '';
+    refreshAdminCertPreview();
+  }
+
+  function refreshAdminCertPreview() {
+    const emptyBox = document.getElementById('admin-cert-empty');
+    const previewCanvas = document.getElementById('admin-cert-preview-canvas');
+    if (settings.certTemplateDataUrl) {
+      emptyBox.classList.add('hidden');
+      previewCanvas.classList.remove('hidden');
+      renderUploadedCertificateToCanvas(previewCanvas, {
+        name: 'AHMAD BIN ALI (CONTOH)',
+        ic: '950412-10-5432',
+        percent: 93,
+        date: '24 Disember 2026',
+        certId: 'PC-2026-884210'
+      });
+    } else {
+      emptyBox.classList.remove('hidden');
+      previewCanvas.classList.add('hidden');
+    }
+  }
+
+  document.getElementById('input-cert-template').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        // Compress/resize to max 1600px width so it fits safely in localStorage
+        const maxW = 1600;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const tmpCanvas = document.createElement('canvas');
+        tmpCanvas.width = Math.round(img.width * scale);
+        tmpCanvas.height = Math.round(img.height * scale);
+        tmpCanvas.getContext('2d').drawImage(img, 0, 0, tmpCanvas.width, tmpCanvas.height);
+        settings.certTemplateDataUrl = tmpCanvas.toDataURL('image/jpeg', 0.88);
+        refreshAdminCertPreview();
+        document.getElementById('cert-save-msg').textContent = 'Pratonton dimuatkan. Klik "Simpan Tetapan Sijil" untuk mengesahkan.';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('cfg-cert-y').addEventListener('input', (e) => {
+    settings.certTextY = Number(e.target.value);
+    document.getElementById('cfg-cert-y-val').textContent = settings.certTextY;
+    refreshAdminCertPreview();
+  });
+
+  document.getElementById('cfg-cert-color').addEventListener('input', (e) => {
+    settings.certTextColor = e.target.value;
+    refreshAdminCertPreview();
+  });
+
+  document.getElementById('btn-save-cert-config').addEventListener('click', () => {
+    try {
+      saveSettings();
+      document.getElementById('cert-save-msg').textContent = '✓ Design & tetapan sijil berjaya disimpan!';
+    } catch {
+      document.getElementById('cert-save-msg').textContent = 'Ralat: Saiz gambar terlalu besar untuk storan pelayar.';
+    }
+  });
+
+  document.getElementById('btn-remove-cert-template').addEventListener('click', () => {
+    settings.certTemplateDataUrl = '';
+    document.getElementById('input-cert-template').value = '';
+    saveSettings();
+    refreshAdminCertPreview();
+    document.getElementById('cert-save-msg').textContent = 'Templat sijil telah dipadam.';
+  });
+
+  // ==================== INITIALIZE ====================
+  applyPlatformSettings();
+  if (state.user) {
+    syncCurrentParticipantToDB();
+    renderDashboard();
+    showView('dashboard');
+  } else {
+    showView('register');
+  }
+})();
