@@ -98,6 +98,46 @@
     localStorage.setItem(PARTICIPANTS_DB_KEY, JSON.stringify(list));
   }
 
+  function getFirebaseBase() {
+    return (DATA.firebaseDbUrl || '').trim().replace(/\/+$/, '');
+  }
+
+  async function cloudPutParticipant(record) {
+    const base = getFirebaseBase();
+    if (!base || !record || !record.ic) return;
+    const key = record.ic.replace(/\D/g, '');
+    try {
+      await fetch(`${base}/participants/${key}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(record)
+      });
+    } catch {}
+  }
+
+  async function cloudFetchParticipants() {
+    const base = getFirebaseBase();
+    if (!base) return null;
+    try {
+      const res = await fetch(`${base}/participants.json`);
+      if (!res.ok) return null;
+      const obj = await res.json();
+      if (!obj || typeof obj !== 'object') return [];
+      return Object.values(obj);
+    } catch {
+      return null;
+    }
+  }
+
+  async function cloudDeleteParticipant(ic) {
+    const base = getFirebaseBase();
+    if (!base || !ic) return;
+    const key = ic.replace(/\D/g, '');
+    try {
+      await fetch(`${base}/participants/${key}.json`, { method: 'DELETE' });
+    } catch {}
+  }
+
   function syncCurrentParticipantToDB() {
     if (!state.user || !state.user.ic) return;
     const db = loadParticipantsDB();
@@ -123,6 +163,7 @@
       db.push(record);
     }
     saveParticipantsDB(db);
+    cloudPutParticipant(record);
   }
 
   function saveState() {
@@ -983,12 +1024,18 @@
     });
   });
 
-  function openAdminDashboard() {
+  async function openAdminDashboard() {
     syncCurrentParticipantToDB();
     renderAdminParticipants();
     loadAdminPlatformForm();
     loadAdminCertForm();
     showView('admin');
+
+    const cloudList = await cloudFetchParticipants();
+    if (cloudList !== null) {
+      saveParticipantsDB(cloudList);
+      renderAdminParticipants(document.getElementById('admin-search-input').value);
+    }
   }
 
   function renderAdminParticipants(filterText = '') {
@@ -1042,6 +1089,7 @@
         if (!window.confirm(`Padam rekod peserta ${icToDel}?`)) return;
         const updated = loadParticipantsDB().filter((p) => p.ic !== icToDel);
         saveParticipantsDB(updated);
+        cloudDeleteParticipant(icToDel);
         if (state.user && state.user.ic === icToDel) {
           localStorage.removeItem(STORAGE_KEY);
           state = defaultState();

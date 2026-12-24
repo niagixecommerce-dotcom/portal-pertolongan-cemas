@@ -2,6 +2,9 @@
 // Mengandungi 5 Modul Lengkap (Nota Terperinci), 2 Video Tutorial Google Drive, Kuiz Modul, & Ujian Akhir (15 Soalan)
 
 window.COURSE_DATA = {
+  // Tampal URL Firebase Realtime Database di sini untuk menyegerakkan data peserta merentas semua peranti (PC & Telefon)
+  // Contoh: 'https://nama-projek-default-rtdb.asia-southeast1.firebasedatabase.app'
+  firebaseDbUrl: 'https://modul-pertolongan-cemas-default-rtdb.asia-southeast1.firebasedatabase.app',
   passingScorePercent: 80,
   videoMinWatchSeconds: 30, // Tempoh minimum aktif tontonan sebelum pengesahan dibuka
 
