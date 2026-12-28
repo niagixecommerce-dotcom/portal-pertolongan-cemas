@@ -1051,10 +1051,12 @@
     document.getElementById('stat-passed-users').textContent = passed;
     document.getElementById('stat-progress-users').textContent = total - passed;
 
-    const innoTotalEl = document.getElementById('inno-live-total');
-    const innoPassedEl = document.getElementById('inno-live-passed');
-    if (innoTotalEl) innoTotalEl.textContent = total;
-    if (innoPassedEl) innoPassedEl.textContent = passed;
+    document.querySelectorAll('.inno-live-total').forEach((el) => {
+      el.textContent = total;
+    });
+    document.querySelectorAll('.inno-live-passed').forEach((el) => {
+      el.textContent = passed;
+    });
 
     const tbody = document.getElementById('admin-participants-tbody');
     if (filtered.length === 0) {
@@ -1240,6 +1242,59 @@
   });
 
   // ==================== ADMIN TAB 4: KERTAS KERJA INOVASI ACTIONS ====================
+  let currentInnoLang = 'ms';
+
+  const innoToolbarCopy = {
+    ms: {
+      tag: 'DOKUMEN RASMI PENTADBIR',
+      title: 'Kertas Kerja Inovasi Pembangunan Portal',
+      desc: 'Dokumen kertas kerja inovasi lengkap bagi Platform Pembelajaran Asas Pertolongan Cemas (hanya boleh diakses melalui Log Masuk Admin). Tukar bahasa antara Bahasa Melayu atau English, cetak/simpan PDF A4, atau muat turun fail Microsoft Word (.doc).',
+      docBtn: 'Muat Turun Word (.doc)',
+      printBtn: 'Cetak / Simpan PDF',
+      docTitle: 'Kertas Kerja Inovasi - Platform Pembelajaran Asas Pertolongan Cemas',
+      fileName: 'Kertas_Kerja_Inovasi_Portal_Pertolongan_Cemas_BM.doc'
+    },
+    en: {
+      tag: 'OFFICIAL ADMIN DOCUMENT',
+      title: 'Portal Development Innovation Paper',
+      desc: 'Complete innovation paper for the Basic First Aid Learning Platform (accessible via Admin Login only). Switch between Bahasa Melayu and English, print/save as A4 PDF, or download as a Microsoft Word (.doc) file.',
+      docBtn: 'Download Word (.doc)',
+      printBtn: 'Print / Save PDF',
+      docTitle: 'Innovation Paper - Basic First Aid Learning Platform',
+      fileName: 'Innovation_Paper_First_Aid_Portal_EN.doc'
+    }
+  };
+
+  function setInnovationLanguage(lang) {
+    currentInnoLang = lang === 'en' ? 'en' : 'ms';
+    const docMs = document.getElementById('inno-doc-ms');
+    const docEn = document.getElementById('inno-doc-en');
+    if (docMs) docMs.classList.toggle('hidden', currentInnoLang !== 'ms');
+    if (docEn) docEn.classList.toggle('hidden', currentInnoLang !== 'en');
+
+    document.querySelectorAll('[data-inno-lang]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.innoLang === currentInnoLang);
+    });
+
+    const copy = innoToolbarCopy[currentInnoLang];
+    const tagEl = document.getElementById('inno-toolbar-tag');
+    const titleEl = document.getElementById('inno-toolbar-title');
+    const descEl = document.getElementById('inno-toolbar-desc');
+    const docBtnEl = document.getElementById('btn-download-innovation-doc');
+    const printBtnEl = document.getElementById('btn-print-innovation');
+    if (tagEl) tagEl.textContent = copy.tag;
+    if (titleEl) titleEl.textContent = copy.title;
+    if (descEl) descEl.textContent = copy.desc;
+    if (docBtnEl) docBtnEl.textContent = copy.docBtn;
+    if (printBtnEl) printBtnEl.textContent = copy.printBtn;
+  }
+
+  document.querySelectorAll('[data-inno-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setInnovationLanguage(btn.dataset.innoLang);
+    });
+  });
+
   const btnPrintInnovation = document.getElementById('btn-print-innovation');
   if (btnPrintInnovation) {
     btnPrintInnovation.addEventListener('click', () => {
@@ -1250,10 +1305,10 @@
   const btnDownloadInnovationDoc = document.getElementById('btn-download-innovation-doc');
   if (btnDownloadInnovationDoc) {
     btnDownloadInnovationDoc.addEventListener('click', () => {
-      const sheet = document.getElementById('innovation-paper-sheet');
-      if (!sheet) return;
-      const clone = sheet.cloneNode(true);
-      clone.querySelectorAll('.inno-top-accent, .inno-diagram-wrap svg').forEach((el) => el.remove());
+      const activeDoc = document.getElementById(currentInnoLang === 'en' ? 'inno-doc-en' : 'inno-doc-ms');
+      if (!activeDoc) return;
+      const clone = activeDoc.cloneNode(true);
+      clone.querySelectorAll('.inno-diagram-wrap svg').forEach((el) => el.remove());
       clone.querySelectorAll('img').forEach((img) => {
         if (img.getAttribute('src') === 'logo-pmtg.png') {
           img.setAttribute('src', 'https://niagixecommerce-dotcom.github.io/portal-pertolongan-cemas/logo-pmtg.png');
@@ -1261,11 +1316,12 @@
         }
       });
 
+      const copy = innoToolbarCopy[currentInnoLang];
       const docHtml = `<!DOCTYPE html>
-<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="ms">
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="${currentInnoLang}">
 <head>
   <meta charset="UTF-8" />
-  <title>Kertas Kerja Inovasi - Platform Pembelajaran Asas Pertolongan Cemas</title>
+  <title>${copy.docTitle}</title>
   <style>
     body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; color: #1e2024; line-height: 1.5; }
     h1 { font-size: 15pt; color: #8c0d17; text-align: center; text-transform: uppercase; }
@@ -1290,7 +1346,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'Kertas_Kerja_Inovasi_Portal_Pertolongan_Cemas.doc';
+      a.download = copy.fileName;
       a.click();
       URL.revokeObjectURL(url);
     });

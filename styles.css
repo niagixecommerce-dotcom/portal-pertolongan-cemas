@@ -1993,6 +1993,42 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
   margin-bottom: 20px;
 }
 
+.inno-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-page);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.inno-lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.inno-lang-btn:hover {
+  color: var(--crimson);
+}
+
+.inno-lang-btn.active {
+  background: var(--crimson);
+  color: #fff;
+}
+
+.inno-doc-lang.hidden {
+  display: none !important;
+}
+
 .innovation-paper {
   background: #fff;
   border-radius: var(--radius-lg);
@@ -2320,10 +2356,11 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
 }
 
 .inno-sign-grid {
-  margin-top: 22px;
+  margin: 22px auto 0;
+  max-width: 680px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
 }
 
 .inno-sign-box {
@@ -2409,7 +2446,7 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
   }
 
   .inno-sign-grid {
-    grid-template-columns: repeat(3, 1fr) !important;
+    grid-template-columns: repeat(2, 1fr) !important;
   }
 
   .inno-section,
