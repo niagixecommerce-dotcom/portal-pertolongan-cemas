@@ -523,6 +523,7 @@ window.COURSE_DATA = {
       video: {
         title: 'Video Tutorial Pelaksanaan CPR Berkualiti Tinggi',
         description: 'Tonton video demonstrasi pelaksanaan CPR ini hingga selesai sebelum menjawab kuiz modul.',
+        videoUrl: 'videos/cpr.mp4',
         embedUrl: 'https://drive.google.com/file/d/1tSwFEHa7rwFeOegupjq45j12cGEr6Az6/preview',
         externalUrl: 'https://drive.google.com/file/d/1tSwFEHa7rwFeOegupjq45j12cGEr6Az6/view?usp=sharing'
       },
@@ -691,6 +692,7 @@ window.COURSE_DATA = {
       video: {
         title: 'Video Tutorial Penggunaan AED',
         description: 'Tonton video demonstrasi penggunaan mesin AED ini hingga selesai sebelum menjawab kuiz modul.',
+        videoUrl: 'videos/aed.mp4',
         embedUrl: 'https://drive.google.com/file/d/1ROX3APeDzls7Mg8kHc7TiUNGna5DawNR/preview',
         externalUrl: 'https://drive.google.com/file/d/1ROX3APeDzls7Mg8kHc7TiUNGna5DawNR/view?usp=sharing'
       },

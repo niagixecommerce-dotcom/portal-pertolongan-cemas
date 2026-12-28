@@ -559,9 +559,15 @@
     document.getElementById('video-desc').textContent = mod.video.description;
     document.getElementById('video-external-link').href = mod.video.externalUrl;
 
-    const iframe = document.getElementById('video-iframe');
-    if (iframe.src !== mod.video.embedUrl) {
-      iframe.src = mod.video.embedUrl;
+    const videoPlayer = document.getElementById('video-player');
+    if (videoPlayer) {
+      const targetSrc = mod.video.videoUrl || '';
+      if (videoPlayer.dataset.loadedSrc !== targetSrc) {
+        videoPlayer.pause();
+        videoPlayer.src = targetSrc;
+        videoPlayer.dataset.loadedSrc = targetSrc;
+        videoPlayer.load();
+      }
     }
 
     const modState = state.modules[mod.id];
@@ -588,13 +594,35 @@
     }
   }
 
-  function startVideoWatchTimer() {
-    stopVideoTimer();
-    const minSec = DATA.videoMinWatchSeconds;
+  function unlockVideoConfirmReady() {
+    stopVideoTimer(false);
     const badge = document.getElementById('video-status-badge');
     const timerText = document.getElementById('video-timer-text');
     const bar = document.getElementById('video-progress-bar');
     const btnConfirm = document.getElementById('btn-confirm-video');
+    if (bar) bar.style.width = '100%';
+    if (badge) {
+      badge.textContent = 'Sedia Untuk Pengesahan';
+      badge.className = 'status-badge ready';
+    }
+    if (timerText) timerText.textContent = 'Sila klik butang pengesahan setelah anda habis menonton video.';
+    if (btnConfirm) btnConfirm.disabled = false;
+  }
+
+  const videoPlayerEl = document.getElementById('video-player');
+  if (videoPlayerEl) {
+    videoPlayerEl.addEventListener('ended', () => {
+      if (activeModuleId && state.modules[activeModuleId] && !state.modules[activeModuleId].videoDone) {
+        unlockVideoConfirmReady();
+      }
+    });
+  }
+
+  function startVideoWatchTimer() {
+    stopVideoTimer(false);
+    const minSec = DATA.videoMinWatchSeconds;
+    const timerText = document.getElementById('video-timer-text');
+    const bar = document.getElementById('video-progress-bar');
 
     videoWatchTimer = setInterval(() => {
       if (document.hidden) return;
@@ -603,11 +631,7 @@
       bar.style.width = `${pct}%`;
 
       if (videoElapsedSeconds >= minSec) {
-        stopVideoTimer();
-        badge.textContent = 'Sedia Untuk Pengesahan';
-        badge.className = 'status-badge ready';
-        timerText.textContent = 'Sila klik butang pengesahan setelah anda habis menonton video.';
-        btnConfirm.disabled = false;
+        unlockVideoConfirmReady();
       } else {
         const rem = minSec - videoElapsedSeconds;
         timerText.textContent = `Sedang menjejak tontonan aktif... (${rem} saat lagi)`;
@@ -615,10 +639,14 @@
     }, 1000);
   }
 
-  function stopVideoTimer() {
+  function stopVideoTimer(pausePlayback = true) {
     if (videoWatchTimer) {
       clearInterval(videoWatchTimer);
       videoWatchTimer = null;
+    }
+    if (pausePlayback) {
+      const vp = document.getElementById('video-player');
+      if (vp && !vp.paused) vp.pause();
     }
   }
 
