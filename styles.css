@@ -1968,7 +1968,458 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
 @media (max-width: 900px) {
   .admin-stats-grid,
   .admin-form-grid,
-  .cert-upload-layout {
+  .cert-upload-layout,
+  .inno-two-col,
+  .inno-features-grid,
+  .inno-sign-grid {
     grid-template-columns: 1fr;
+  }
+
+  .inno-kpi-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .inno-addie-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .inno-body {
+    padding: 20px 18px 28px;
+  }
+}
+
+/* ==================== ADMIN TAB 4: KERTAS KERJA INOVASI ==================== */
+.inno-toolbar {
+  margin-bottom: 20px;
+}
+
+.innovation-paper {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.inno-top-accent svg {
+  display: block;
+  width: 100%;
+  height: 76px;
+}
+
+.inno-body {
+  padding: 24px 44px 42px;
+}
+
+.inno-header {
+  text-align: center;
+  padding-bottom: 22px;
+  border-bottom: 2px solid var(--border-subtle);
+  margin-bottom: 22px;
+}
+
+.inno-logo {
+  max-height: 62px;
+  width: auto;
+  display: block;
+  margin: 0 auto 12px;
+}
+
+.inno-ribbon {
+  margin-bottom: 12px;
+}
+
+.inno-title {
+  margin: 0 auto 8px;
+  max-width: 820px;
+  font-size: 1.65rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.inno-subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--crimson-dark);
+}
+
+.inno-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 26px;
+}
+
+.inno-kpi-item {
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--crimson);
+  border-radius: 10px;
+  padding: 12px 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inno-kpi-item strong {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.25rem;
+  color: var(--crimson-dark);
+  line-height: 1.15;
+}
+
+.inno-kpi-item span {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.inno-kpi-live {
+  border-top-color: var(--success);
+  background: #f0fdf4;
+}
+
+.inno-kpi-live strong {
+  color: var(--success);
+}
+
+.inno-section {
+  margin-bottom: 26px;
+}
+
+.inno-sec-title {
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--crimson);
+  font-size: 1.18rem;
+  color: var(--crimson-dark);
+  letter-spacing: 0.03em;
+}
+
+.inno-sub-title {
+  margin: 18px 0 12px;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.inno-section p {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: #2a2e35;
+  text-align: justify;
+}
+
+.inno-abstract-box {
+  background: #fdf6f7;
+  border-left: 4px solid var(--crimson);
+  border-radius: 0 12px 12px 0;
+  padding: 18px 22px;
+}
+
+.inno-list {
+  margin: 6px 0 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #2a2e35;
+}
+
+.inno-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  margin-top: 6px;
+}
+
+.inno-table th,
+.inno-table td {
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.inno-table th {
+  background: var(--bg-page);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.inno-table thead th {
+  background: #1e2024;
+  color: #fff;
+  border-color: #1e2024;
+}
+
+.inno-table a {
+  color: var(--crimson-dark);
+  word-break: break-all;
+}
+
+.inno-total-row td {
+  background: var(--crimson-light);
+  color: var(--crimson-dark);
+}
+
+.inno-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.inno-card-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--crimson);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.inno-card-box h4 {
+  margin: 0 0 8px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.96rem;
+  color: var(--crimson-dark);
+}
+
+.inno-card-box ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.87rem;
+  color: #2a2e35;
+}
+
+.inno-features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.inno-feature-card {
+  background: #fff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 16px 18px;
+  position: relative;
+}
+
+.inno-feat-num {
+  display: inline-block;
+  background: var(--crimson);
+  color: #fff;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.inno-feature-card h4 {
+  margin: 0 0 5px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.inno-feature-card p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  text-align: left;
+}
+
+.inno-diagram-wrap {
+  margin-top: 18px;
+  background: #fafafa;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+.inno-diagram-caption {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+}
+
+.inno-arch-svg {
+  width: 100%;
+  max-width: 820px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.inno-addie-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.inno-addie-step {
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.addie-letter {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--crimson);
+  color: #fff;
+  font-family: 'Oswald', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  margin-bottom: 6px;
+}
+
+.inno-addie-step h4 {
+  margin: 0 0 5px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+.inno-addie-step p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.inno-callout {
+  margin-top: 14px;
+  background: #f0fdf4;
+  border-left: 4px solid var(--success);
+  border-radius: 0 10px 10px 0;
+  padding: 14px 18px;
+  font-size: 0.88rem;
+  color: #14532d;
+  line-height: 1.55;
+}
+
+.inno-sign-grid {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.inno-sign-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 16px 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sign-role {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--crimson);
+  margin-bottom: 28px;
+}
+
+.sign-line {
+  width: 82%;
+  border-bottom: 1.5px dashed #9ca3af;
+  margin-bottom: 8px;
+}
+
+.inno-sign-box strong {
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.inno-sign-box span:last-child {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.inno-footer {
+  margin-top: 26px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+@media print {
+  .admin-workspace {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .innovation-paper {
+    box-shadow: none;
+    border: none;
+    border-radius: 0;
+  }
+
+  .inno-top-accent svg {
+    height: 46px;
+  }
+
+  .inno-body {
+    padding: 10px 14px 16px;
+  }
+
+  .inno-kpi-strip {
+    grid-template-columns: repeat(5, 1fr) !important;
+  }
+
+  .inno-addie-grid {
+    grid-template-columns: repeat(5, 1fr) !important;
+  }
+
+  .inno-two-col,
+  .inno-features-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .inno-sign-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+
+  .inno-section,
+  .inno-table tr,
+  .inno-card-box,
+  .inno-feature-card,
+  .inno-diagram-wrap,
+  .inno-sign-grid,
+  .inno-callout {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

@@ -1051,6 +1051,11 @@
     document.getElementById('stat-passed-users').textContent = passed;
     document.getElementById('stat-progress-users').textContent = total - passed;
 
+    const innoTotalEl = document.getElementById('inno-live-total');
+    const innoPassedEl = document.getElementById('inno-live-passed');
+    if (innoTotalEl) innoTotalEl.textContent = total;
+    if (innoPassedEl) innoPassedEl.textContent = passed;
+
     const tbody = document.getElementById('admin-participants-tbody');
     if (filtered.length === 0) {
       tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#6b7280;padding:24px;">Tiada rekod peserta ditemui.</td></tr>`;
@@ -1233,6 +1238,63 @@
     refreshAdminCertPreview();
     document.getElementById('cert-save-msg').textContent = 'Templat sijil ditetapkan semula kepada sijil rasmi asal.';
   });
+
+  // ==================== ADMIN TAB 4: KERTAS KERJA INOVASI ACTIONS ====================
+  const btnPrintInnovation = document.getElementById('btn-print-innovation');
+  if (btnPrintInnovation) {
+    btnPrintInnovation.addEventListener('click', () => {
+      window.print();
+    });
+  }
+
+  const btnDownloadInnovationDoc = document.getElementById('btn-download-innovation-doc');
+  if (btnDownloadInnovationDoc) {
+    btnDownloadInnovationDoc.addEventListener('click', () => {
+      const sheet = document.getElementById('innovation-paper-sheet');
+      if (!sheet) return;
+      const clone = sheet.cloneNode(true);
+      clone.querySelectorAll('.inno-top-accent, .inno-diagram-wrap svg').forEach((el) => el.remove());
+      clone.querySelectorAll('img').forEach((img) => {
+        if (img.getAttribute('src') === 'logo-pmtg.png') {
+          img.setAttribute('src', 'https://niagixecommerce-dotcom.github.io/portal-pertolongan-cemas/logo-pmtg.png');
+          img.setAttribute('width', '140');
+        }
+      });
+
+      const docHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kertas Kerja Inovasi - Platform Pembelajaran Asas Pertolongan Cemas</title>
+  <style>
+    body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; color: #1e2024; line-height: 1.5; }
+    h1 { font-size: 15pt; color: #8c0d17; text-align: center; text-transform: uppercase; }
+    h2 { font-size: 12.5pt; color: #8c0d17; border-bottom: 1.5pt solid #b81422; padding-bottom: 3pt; margin-top: 16pt; }
+    h3, h4 { font-size: 11pt; color: #1e2024; margin-top: 10pt; margin-bottom: 4pt; }
+    p { text-align: justify; margin: 0 0 8pt; }
+    table { width: 100%; border-collapse: collapse; margin: 8pt 0 12pt; font-size: 10pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 6pt 8pt; text-align: left; vertical-align: top; }
+    thead th { background: #1e2024; color: #ffffff; }
+    th { background: #f2f3f5; }
+    .inno-header { text-align: center; margin-bottom: 14pt; }
+    .inno-subtitle { text-align: center; color: #8c0d17; font-weight: bold; }
+    .inno-abstract-box { background: #fdf6f7; border-left: 3pt solid #b81422; padding: 10pt 12pt; }
+    .inno-callout { background: #f0fdf4; border-left: 3pt solid #157347; padding: 10pt 12pt; margin-top: 8pt; }
+    .inno-kpi-strip, .inno-footer { font-size: 9.5pt; color: #525760; margin: 8pt 0; }
+  </style>
+</head>
+<body>${clone.innerHTML}</body>
+</html>`;
+
+      const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Kertas_Kerja_Inovasi_Portal_Pertolongan_Cemas.doc';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
 
   // ==================== INITIALIZE ====================
   applyPlatformSettings();

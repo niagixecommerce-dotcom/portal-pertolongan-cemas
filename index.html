@@ -488,7 +488,7 @@
     <!-- ==================== VIEW 6: ADMIN DASHBOARD ==================== -->
     <section id="view-admin" class="view">
       <div class="admin-workspace">
-        <div class="workspace-topbar">
+        <div class="workspace-topbar no-print">
           <div>
             <div class="brush-ribbon workspace-ribbon">
               <span>PANEL PENTADBIR (ADMIN)</span>
@@ -501,7 +501,7 @@
         </div>
 
         <!-- Admin Tabs -->
-        <div class="module-tabs" id="admin-tabs">
+        <div class="module-tabs no-print" id="admin-tabs">
           <button class="mod-tab active" data-admin-tab="participants" type="button">
             <span class="tab-num">1</span> Senarai Peserta &amp; Markah
           </button>
@@ -510,6 +510,9 @@
           </button>
           <button class="mod-tab" data-admin-tab="certificate" type="button">
             <span class="tab-num">3</span> Muat Naik Design Sijil
+          </button>
+          <button class="mod-tab" data-admin-tab="innovation" type="button">
+            <span class="tab-num">4</span> Kertas Kerja Inovasi
           </button>
         </div>
 
@@ -641,6 +644,569 @@
             </div>
           </div>
         </div>
+
+        <!-- ADMIN TAB 4: KERTAS KERJA INOVASI -->
+        <div id="admin-panel-innovation" class="mod-panel">
+          <div class="admin-card inno-toolbar no-print">
+            <div class="admin-card-head" style="margin-bottom:0;">
+              <div>
+                <span class="quiz-tag">DOKUMEN RASMI PENTADBIR</span>
+                <h3>Kertas Kerja Inovasi Pembangunan Portal</h3>
+                <p>Dokumen kertas kerja inovasi lengkap bagi Platform Pembelajaran Asas Pertolongan Cemas (hanya boleh diakses melalui Log Masuk Admin). Sedia untuk dicetak/simpan sebagai PDF A4 atau dimuat turun dalam format Microsoft Word (.doc).</p>
+              </div>
+              <div class="admin-toolbar">
+                <button type="button" id="btn-download-innovation-doc" class="btn-outline">
+                  Muat Turun Word (.doc)
+                </button>
+                <button type="button" id="btn-print-innovation" class="btn-primary">
+                  Cetak / Simpan PDF
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <article id="innovation-paper-sheet" class="innovation-paper">
+            <!-- Header Accent -->
+            <div class="inno-top-accent" aria-hidden="true">
+              <svg viewBox="0 0 800 90" preserveAspectRatio="none" fill="none">
+                <path d="M0,0 L800,0 L800,52 C690,72 600,32 500,60 C390,88 290,38 190,64 C95,86 35,48 0,68 Z" fill="#B81422"/>
+                <path d="M0,0 L640,0 C530,42 420,24 310,50 C195,74 85,34 0,54 Z" fill="#8C0D17" opacity="0.72"/>
+              </svg>
+            </div>
+
+            <div class="inno-body">
+              <!-- Title & Institution Header -->
+              <header class="inno-header">
+                <img src="logo-pmtg.png" alt="Logo Politeknik METrO Tasek Gelugor" class="inno-logo" />
+                <div class="brush-ribbon inno-ribbon">
+                  <span>KERTAS KERJA INOVASI</span>
+                </div>
+                <h1 class="inno-title">
+                  PEMBANGUNAN PLATFORM PEMBELAJARAN ASAS PERTOLONGAN CEMAS BERMODUL SECARA DALAM TALIAN BERSEPADU PENJANAAN SIJIL AUTOMATIK
+                </h1>
+                <p class="inno-subtitle">
+                  Politeknik METrO Tasek Gelugor (PMTG) &bull; Jabatan Pendidikan Politeknik dan Kolej Komuniti (JPPKK)
+                </p>
+              </header>
+
+              <!-- Key Metrics Strip (Includes Live Portal Counts) -->
+              <div class="inno-kpi-strip">
+                <div class="inno-kpi-item">
+                  <strong>05 Modul</strong>
+                  <span>16 Slaid Nota Bergambar</span>
+                </div>
+                <div class="inno-kpi-item">
+                  <strong>02 Video</strong>
+                  <span>Tutorial CPR &amp; AED (&ge;30s)</span>
+                </div>
+                <div class="inno-kpi-item">
+                  <strong>35 Soalan</strong>
+                  <span>20 Kuiz + 15 Ujian Akhir</span>
+                </div>
+                <div class="inno-kpi-item">
+                  <strong>RM 0.00</strong>
+                  <span>Kos Pengehosan Tahunan</span>
+                </div>
+                <div class="inno-kpi-item inno-kpi-live">
+                  <strong id="inno-live-total">0</strong>
+                  <span>Peserta Berdaftar (<span id="inno-live-passed">0</span> Layak Sijil)</span>
+                </div>
+              </div>
+
+              <!-- Project Metadata Table -->
+              <section class="inno-section">
+                <h2 class="inno-sec-title">MAKLUMAT ASAS PROJEK INOVASI</h2>
+                <table class="inno-table">
+                  <tbody>
+                    <tr>
+                      <th style="width:30%;">Tajuk Inovasi</th>
+                      <td><strong>Platform Pembelajaran Asas Pertolongan Cemas (Bermodul &amp; Pensijilan Automatik)</strong></td>
+                    </tr>
+                    <tr>
+                      <th>Institusi</th>
+                      <td>Politeknik METrO Tasek Gelugor (PMTG), Jabatan Pendidikan Politeknik dan Kolej Komuniti (JPPKK)</td>
+                    </tr>
+                    <tr>
+                      <th>Kategori Inovasi</th>
+                      <td>Inovasi Pengajaran &amp; Pembelajaran (PdP) / Pengurusan Digital &amp; Keselamatan Pekerjaan</td>
+                    </tr>
+                    <tr>
+                      <th>Pembangun / Pasukan Inovasi</th>
+                      <td>1. Pn. Sarah Binti Mahamud<br />2. En. Muhammad Khairul Ezad Bin Sulaiman</td>
+                    </tr>
+                    <tr>
+                      <th>Unit Pengesah Sijil</th>
+                      <td>Unit Keselamatan &amp; Kesihatan, Politeknik METrO Tasek Gelugor</td>
+                    </tr>
+                    <tr>
+                      <th>Pautan Portal Langsung</th>
+                      <td><a href="https://niagixecommerce-dotcom.github.io/portal-pertolongan-cemas/index.html" target="_blank" rel="noopener noreferrer">https://niagixecommerce-dotcom.github.io/portal-pertolongan-cemas/index.html</a></td>
+                    </tr>
+                    <tr>
+                      <th>Pautan Manual Pengguna</th>
+                      <td><a href="https://niagixecommerce-dotcom.github.io/portal-pertolongan-cemas/manual.html" target="_blank" rel="noopener noreferrer">https://niagixecommerce-dotcom.github.io/portal-pertolongan-cemas/manual.html</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+
+              <!-- Abstract -->
+              <section class="inno-section">
+                <h2 class="inno-sec-title">RINGKASAN EKSEKUTIF (ABSTRAK)</h2>
+                <div class="inno-abstract-box">
+                  <p>
+                    Kemahiran asas pertolongan cemas termasuk Resusitasi Kardiopulmonari (CPR) dan penggunaan <em>Automated External Defibrillator</em> (AED) merupakan kecekapan kritikal yang mampu menyelamatkan nyawa semasa kecemasan sebelum ketibaan pasukan paramedik. Walau bagaimanapun, pelaksanaan kursus asas pertolongan cemas secara konvensional di institusi pengajian tinggi sering berhadapan dengan kekangan kos penganjuran, percetakan bahan latihan dan sijil, kapasiti dewan yang terhad, penjadualan peserta yang tidak seragam, serta pengurusan rekod kehadiran dan pemarkahan secara manual yang memakan masa.
+                  </p>
+                  <p>
+                    Sehubungan itu, inovasi <strong>Platform Pembelajaran Asas Pertolongan Cemas</strong> telah dibangunkan sebagai sebuah aplikasi web bermodul (<em>Single-Page Application</em>) yang boleh diakses secara percuma, fleksibel, dan merentas peranti melalui pelayar web. Platform ini mengintegrasikan <strong>5 modul pembelajaran berurutan</strong>, <strong>16 slaid nota berstruktur</strong>, <strong>2 video tutorial CPR &amp; AED</strong> dengan mekanisme pemasa tontonan aktif, <strong>20 soalan kuiz formatif</strong>, serta <strong>15 soalan Ujian Akhir Kelayakan Sijil</strong> dengan syarat kelulusan minimum <strong>80%</strong>.
+                  </p>
+                  <p style="margin-bottom:0;">
+                    Keunikan utama inovasi ini merangkumi pembelajaran berkunci berperingkat (<em>sequential gated learning</em>), penyegerakan data peserta masa nyata ke awan (<strong>Firebase Realtime Database</strong>), penjanaan Borang Pengesahan dan Sijil Rasmi PNG/PDF secara automatik berasaskan <strong>HTML5 Canvas</strong>, serta <strong>Panel Pentadbir (Admin)</strong> bersepadu. Platform ini beroperasi pada <strong>kos pengehosan sifar (RM 0.00)</strong> menggunakan GitHub Pages, sekali gus menawarkan penyelesaian latihan keselamatan yang mampan, berskala tinggi, dan mudah direplikasi ke seluruh rangkaian Politeknik, Kolej Komuniti, serta agensi luar.
+                  </p>
+                </div>
+              </section>
+
+              <!-- 1.0 Pengenalan -->
+              <section class="inno-section">
+                <h2 class="inno-sec-title">1.0 PENGENALAN &amp; LATAR BELAKANG</h2>
+                <p>
+                  Kesedaran dan penguasaan ilmu asas pertolongan cemas merupakan elemen penting dalam mewujudkan persekitaran kampus dan komuniti yang selamat, selaras dengan amalan Keselamatan dan Kesihatan Pekerjaan (KKP). Dalam situasi kecemasan seperti henti jantung mengejut (<em>sudden cardiac arrest</em>), pendarahan serius, luka terbakar, kepatahan, atau renjatan, tindakan awal yang pantas dan tepat dalam beberapa minit pertama menentukan kadar kelangsungan hidup mangsa.
+                </p>
+                <p>
+                  Di peringkat institusi seperti <strong>Politeknik METrO Tasek Gelugor</strong>, pendedahan latihan teori asas pertolongan cemas kepada pelajar baharu, warga kerja, dan ahli jawatankuasa keselamatan perlu dilaksanakan secara konsisten. Berpandukan agenda transformasi digital pendidikan tinggi dan pembelajaran kendiri (<em>self-paced e-learning</em>), <strong>Platform Pembelajaran Asas Pertolongan Cemas</strong> dibangunkan bagi mendigitalkan keseluruhan kitaran pembelajaran teori &mdash; bermula daripada pendaftaran peserta, pembelajaran bermodul, penilaian kefahaman, pemantauan pentadbir, sehinggalah kepada pengeluaran sijil rasmi yang disahkan.
+                </p>
+              </section>
+
+              <!-- 2.0 Penyataan Masalah -->
+              <section class="inno-section">
+                <h2 class="inno-sec-title">2.0 PENYATAAN MASALAH (KEADAAN SEBELUM INOVASI)</h2>
+                <ol class="inno-list">
+                  <li><strong>Kekangan Masa &amp; Penjadualan Serentak:</strong> Pelajar dan staf mempunyai jadual kuliah serta tugasan yang berbeza, menyukarkan pengumpulan jumlah peserta yang besar dalam satu sesi taklimat teori yang sama.</li>
+                  <li><strong>Kos Operasi &amp; Percetakan Berulang:</strong> Penyediaan modul bercetak, borang kehadiran, kertas soalan ujian, dan sijil fizikal melibatkan kos kertas, dakwat, dan percetakan setiap kali kursus dianjurkan.</li>
+                  <li><strong>Pengurusan Rekod &amp; Pemarkahan Manual:</strong> Penyemakan kertas kuiz, perekodan kelulusan peserta, dan penaipan sijil satu per satu memakan masa pentadbiran yang tinggi serta terdedah kepada ralat manusia (<em>human error</em>).</li>
+                  <li><strong>Tiada Kawalan Sistematik Pembelajaran Kendiri:</strong> Perkongsian nota PDF atau pautan video statik tidak dapat memastikan peserta benar-benar membaca nota, menonton video demonstrasi CPR/AED, dan memahami prosedur keselamatan sebelum diiktiraf lulus.</li>
+                  <li><strong>Kesukaran Mengemas Kini Maklumat &amp; Templat Sijil:</strong> Sebarang perubahan maklumat penganjur, pegawai pengesah, atau reka bentuk sijil memerlukan penyuntingan manual berulang kali pada dokumen berasingan.</li>
+                </ol>
+              </section>
+
+              <!-- 3.0 Objektif -->
+              <section class="inno-section">
+                <h2 class="inno-sec-title">3.0 OBJEKTIF PEMBANGUNAN INOVASI</h2>
+                <ol class="inno-list">
+                  <li>Membangunkan portal pembelajaran kendiri bermodul yang interaktif, responsif, dan boleh diakses 24/7 oleh pelajar, staf, dan masyarakat awam.</li>
+                  <li>Menyediakan mekanisme kawalan kualiti pembelajaran berperingkat melalui pengesahan bacaan nota, pemasa tontonan video tutorial CPR &amp; AED (&ge; 30 saat aktif), kuiz setiap modul (lulus &ge; 75%), dan Ujian Akhir Kelayakan Sijil (lulus &ge; 80%).</li>
+                  <li>Mengautomasikan penjanaan Borang Pengesahan Tamat Kursus dan Sijil Rasmi bernombor siri unik (<code>PC-TAHUN-XXXXXX</code>) dalam format PNG dan cetakan PDF A4 tanpa campur tangan manual.</li>
+                  <li>Memudahkan pemantauan dan pengurusan data oleh pentadbir menerusi Panel Pentadbir bersepadu dengan penyegerakan pangkalan data awan (Firebase Realtime Database), carian pantas, eksport CSV, dan muat naik templat sijil dinamik.</li>
+                  <li>Menjimatkan kos pengurusan dan percetakan melalui seni bina web statik berkos pengehosan sifar (GitHub Pages).</li>
+                </ol>
+              </section>
+
+              <!-- 4.0 Skop & Sasaran -->
+              <section class="inno-section">
+                <h2 class="inno-sec-title">4.0 SKOP &amp; KUMPULAN SASARAN</h2>
+                <div class="inno-two-col">
+                  <div class="inno-card-box">
+                    <h4>Kumpulan Sasaran</h4>
+                    <ul>
+                      <li><strong>Pelajar Politeknik METrO Tasek Gelugor</strong> (latihan keselamatan kampus, kokurikulum &amp; persediaan latihan industri).</li>
+                      <li><strong>Pensyarah &amp; Staf Pengurusan/Sokongan</strong> di bawah inisiatif Unit Keselamatan &amp; Kesihatan.</li>
+                      <li><strong>Masyarakat Awam Malaysia</strong> (pendaftaran menyokong Nama Penuh MyKad &amp; No. KP 12 digit <code>XXXXXX-XX-XXXX</code>).</li>
+                    </ul>
+                  </div>
+                  <div class="inno-card-box">
+                    <h4>Skop Kandungan &amp; Operasi</h4>
+                    <ul>
+                      <li>Merangkumi <strong>5 modul teori teras</strong> + <strong>1 Ujian Akhir Komprehensif</strong>.</li>
+                      <li>Dilengkapi <strong>Manual Pengguna Digital Bergambar</strong> (8 langkah di <code>manual.html</code>) sedia cetak PDF.</li>
+                      <li>Berfungsi sebagai komponen teori &amp; penilaian bertulis dalam model pembelajaran teradun (<em>blended learning</em>) bersama praktikal patung CPR/AED.</li>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 5.0 Perincian Inovasi & Struktur Kurikulum -->
+              <section class="inno-section">
+                <h2 class="inno-sec-title">5.0 PERINCIAN INOVASI &amp; STRUKTUR KURIKULUM BERMODUL</h2>
+                <p>
+                  Keseluruhan perjalanan pembelajaran disusun kepada <strong>6 langkah berurutan berkunci</strong> (<em>sequential gated learning</em>) bagi menjamin kefahaman peserta secara progresif:
+                </p>
+                <div class="table-responsive">
+                  <table class="inno-table">
+                    <thead>
+                      <tr>
+                        <th style="width:7%;">Bil</th>
+                        <th style="width:22%;">Modul / Penilaian</th>
+                        <th style="width:10%;">Slaid</th>
+                        <th style="width:14%;">Video</th>
+                        <th style="width:16%;">Syarat Lulus</th>
+                        <th>Fokus Kandungan Utama</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>01</strong></td>
+                        <td><strong>Prinsip Pertolongan Cemas</strong></td>
+                        <td>3 Slaid</td>
+                        <td>Tiada</td>
+                        <td>Kuiz 4 soalan (&ge; 75%)</td>
+                        <td>Definisi &amp; Matlamat <strong>3M</strong>; Keselamatan Diri, PPE &amp; Kawalan Jangkitan Silang; Penilaian Primer <strong>DRABC</strong> &amp; Skala <strong>AVPU</strong>.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>02</strong></td>
+                        <td><strong>Tanggungjawab Ahli Pertolongan Cemas</strong></td>
+                        <td>3 Slaid</td>
+                        <td>Tiada</td>
+                        <td>Kuiz 4 soalan (&ge; 75%)</td>
+                        <td>Tanggungjawab teras &amp; <em>Triage</em>; Batasan Tugas (<em>Scope of Practice</em>); Etika, aurat, kerahsiaan &amp; larangan media sosial; Rekod &amp; serahan paramedik (<strong>AMPLE</strong>).</td>
+                      </tr>
+                      <tr>
+                        <td><strong>03</strong></td>
+                        <td><strong>Tugas Ahli Pertolongan Cemas</strong></td>
+                        <td>2 Slaid</td>
+                        <td>Tiada</td>
+                        <td>Kuiz 4 soalan (&ge; 75%)</td>
+                        <td>5 Tugas Utama Kecemasan (kawal lokasi, panggilan 999, pemeriksaan <em>Head-to-Toe</em>, rawatan awal, pemantauan); Rawatan pendarahan, luka terbakar, kepatahan &amp; renjatan.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>04</strong></td>
+                        <td><strong>Pelaksanaan CPR</strong></td>
+                        <td>4 Slaid</td>
+                        <td><strong>1 Video</strong> (Google Drive, &ge;30s)</td>
+                        <td>Kuiz 4 soalan (&ge; 75%)</td>
+                        <td>5 Pautan <em>Chain of Survival</em>; Standard CPR Dewasa (100&ndash;120 tekanan/min, 5&ndash;6 cm, nisbah 30:2); Prosedur 6 langkah; Kanak-kanak/bayi &amp; kriteria henti CPR.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>05</strong></td>
+                        <td><strong>Penggunaan AED</strong></td>
+                        <td>4 Slaid</td>
+                        <td><strong>1 Video</strong> (Google Drive, &ge;30s)</td>
+                        <td>Kuiz 4 soalan (&ge; 75%)</td>
+                        <td>Fungsi AED &amp; gabungan CPR+AED; 5 Pemeriksaan Keselamatan sebelum pad; Prosedur 4 langkah; AED kanak-kanak (&lt;8 tahun / &lt;25 kg) &amp; tindakan selepas kejutan.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>06</strong></td>
+                        <td><strong>Ujian Akhir Kelayakan Sijil</strong></td>
+                        <td>&mdash;</td>
+                        <td>&mdash;</td>
+                        <td><strong>15 Soalan (&ge; 80% / 12/15)</strong></td>
+                        <td>Penilaian sumatif menyeluruh (ulangan tanpa had jika gagal). Lulus menjana ID Sijil unik (<code>PC-TAHUN-XXXXXX</code>), Borang Pengesahan PDF &amp; Sijil PNG.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h3 class="inno-sub-title">Ciri-Ciri Inovatif Utama Portal</h3>
+                <div class="inno-features-grid">
+                  <div class="inno-feature-card">
+                    <span class="inno-feat-num">01</span>
+                    <h4>Pembelajaran Berkunci Berperingkat</h4>
+                    <p>Modul 02&ndash;05 dan Ujian Akhir hanya dibuka setelah peserta mengesahkan bacaan nota, melengkapkan pemasa video aktif 30 saat (Modul 04 &amp; 05), dan lulus kuiz modul &ge; 75%.</p>
+                  </div>
+                  <div class="inno-feature-card">
+                    <span class="inno-feat-num">02</span>
+                    <h4>Enjin Sijil Automatik HTML5 Canvas</h4>
+                    <p>Menindih Nama Penuh (auto-fit), No. KP, dan tarikh tamat terus ke atas templat sijil rasmi untuk muat turun PNG segera, di samping Borang Pengesahan A4 sedia cetak PDF.</p>
+                  </div>
+                  <div class="inno-feature-card">
+                    <span class="inno-feat-num">03</span>
+                    <h4>Penyegerakan Awan Hibrid</h4>
+                    <p>Menggabungkan <code>localStorage</code> untuk kelajuan antaramuka dengan <strong>Firebase Realtime Database</strong> (<code>asia-southeast1</code>) bagi pemantauan rekod merentas peranti.</p>
+                  </div>
+                  <div class="inno-feature-card">
+                    <span class="inno-feat-num">04</span>
+                    <h4>Panel Pentadbir (Admin) 4 Tab</h4>
+                    <p>Statistik peserta masa nyata + Eksport CSV, tetapan maklumat platform dinamik, muat naik templat sijil dengan pratonton kanvas, serta repositori Kertas Kerja Inovasi khusus pentadbir.</p>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 6.0 Seni Bina Sistem & Teknologi -->
+              <section class="inno-section">
+                <h2 class="inno-sec-title">6.0 SENI BINA SISTEM &amp; TEKNOLOGI PEMBANGUNAN</h2>
+                <div class="table-responsive">
+                  <table class="inno-table">
+                    <thead>
+                      <tr>
+                        <th style="width:24%;">Lapisan</th>
+                        <th style="width:32%;">Teknologi Digunakan</th>
+                        <th>Fungsi &amp; Justifikasi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Antaramuka (Frontend)</strong></td>
+                        <td>HTML5, CSS3 Responsif &amp; <code>@media print</code> A4, Vanilla JavaScript (ES6+)</td>
+                        <td>Ringan, pantas dimuat turun tanpa kebergantungan <em>framework</em> berat, serasi komputer riba, tablet dan telefon pintar.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Enjin Sijil Digital</strong></td>
+                        <td>HTML5 <code>&lt;canvas&gt;</code> API &amp; <code>FileReader</code></td>
+                        <td>Menjana sijil PNG beresolusi tinggi di sisi klien dengan pemampatan automatik templat muat naik.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Hos Media Video</strong></td>
+                        <td>Google Drive Embed (<code>&lt;iframe&gt;</code>)</td>
+                        <td>Penstriman video tutorial CPR &amp; AED tanpa membebankan ruang storan repositori GitHub.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Pangkalan Data</strong></td>
+                        <td>Firebase Realtime Database (REST API) + <code>localStorage</code></td>
+                        <td>Penyegerakan rekod peserta masa nyata secara berpusat berserta sandaran setempat.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Pengehosan (Hosting)</strong></td>
+                        <td>GitHub Pages (HTTPS)</td>
+                        <td>Pengehosan percuma (RM 0.00), ketersediaan tinggi, dan kawalan versi kod sumber melalui Git.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Clean Inline SVG System Architecture Diagram -->
+                <div class="inno-diagram-wrap">
+                  <span class="inno-diagram-caption">Rajah 1: Seni Bina &amp; Aliran Kerja Platform Pembelajaran Asas Pertolongan Cemas</span>
+                  <svg viewBox="0 0 820 265" class="inno-arch-svg" role="img" aria-label="Rajah Seni Bina Sistem Portal Pertolongan Cemas">
+                    <defs>
+                      <marker id="inno-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#8C0D17" />
+                      </marker>
+                    </defs>
+                    <!-- Row 1: Participant Flow -->
+                    <rect x="12" y="22" width="142" height="64" rx="10" fill="#FDF2F3" stroke="#B81422" stroke-width="1.8" />
+                    <text x="83" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#1E2024">1. Pendaftaran</text>
+                    <text x="83" y="67" text-anchor="middle" font-size="10.5" fill="#525760">Nama MyKad &amp; No. IC</text>
+
+                    <line x1="154" y1="54" x2="188" y2="54" stroke="#8C0D17" stroke-width="1.8" marker-end="url(#inno-arrow)" />
+
+                    <rect x="192" y="22" width="186" height="64" rx="10" fill="#FFFFFF" stroke="#B81422" stroke-width="1.8" />
+                    <text x="285" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#1E2024">2. 5 Modul Berurutan</text>
+                    <text x="285" y="64" text-anchor="middle" font-size="10.2" fill="#525760">Nota + Video (&ge;30s) + Kuiz (&ge;75%)</text>
+
+                    <line x1="378" y1="54" x2="412" y2="54" stroke="#8C0D17" stroke-width="1.8" marker-end="url(#inno-arrow)" />
+
+                    <rect x="416" y="22" width="170" height="64" rx="10" fill="#FFFFFF" stroke="#B81422" stroke-width="1.8" />
+                    <text x="501" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#1E2024">3. Ujian Akhir</text>
+                    <text x="501" y="64" text-anchor="middle" font-size="10.5" fill="#525760">15 Soalan (Lulus &ge; 80%)</text>
+
+                    <line x1="586" y1="54" x2="620" y2="54" stroke="#8C0D17" stroke-width="1.8" marker-end="url(#inno-arrow)" />
+
+                    <rect x="624" y="22" width="184" height="64" rx="10" fill="#ECFDF3" stroke="#157347" stroke-width="1.8" />
+                    <text x="716" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#157347">4. Sijil Automatik</text>
+                    <text x="716" y="64" text-anchor="middle" font-size="10.2" fill="#1E2024">Kanvas PNG + Borang PDF A4</text>
+
+                    <!-- Sync Arrows Down to Firebase -->
+                    <line x1="285" y1="86" x2="285" y2="128" stroke="#8C0D17" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#inno-arrow)" />
+                    <line x1="501" y1="86" x2="501" y2="128" stroke="#8C0D17" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#inno-arrow)" />
+
+                    <!-- Middle: Cloud Database -->
+                    <rect x="200" y="132" width="420" height="44" rx="8" fill="#1E2024" />
+                    <text x="410" y="151" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Firebase Realtime Database (asia-southeast1) + localStorage</text>
+                    <text x="410" y="167" text-anchor="middle" font-size="10" fill="#D1D5DB">Penyegerakan Masa Nyata Rekod Peserta, Markah &amp; ID Sijil via REST API (GitHub Pages SPA)</text>
+
+                    <!-- Arrow Down to Admin -->
+                    <line x1="410" y1="176" x2="410" y2="202" stroke="#8C0D17" stroke-width="1.8" marker-end="url(#inno-arrow)" marker-start="url(#inno-arrow)" />
+
+                    <!-- Row 3: Admin Panel -->
+                    <rect x="46" y="206" width="728" height="48" rx="10" fill="#FDF2F3" stroke="#B81422" stroke-width="1.8" />
+                    <text x="410" y="226" text-anchor="middle" font-size="12" font-weight="700" fill="#8C0D17">PANEL PENTADBIR (LOGIN ADMIN)</text>
+                    <text x="410" y="243" text-anchor="middle" font-size="10.5" fill="#1E2024">Tab 1: Peserta &amp; Eksport CSV  |  Tab 2: Maklumat Platform  |  Tab 3: Design Sijil  |  Tab 4: Kertas Kerja Inovasi</text>
+                  </svg>
+                </div>
+              </section>
+
+              <!-- 7.0 Metodologi ADDIE -->
+              <section class="inno-section">
+                <h2 class="inno-sec-title">7.0 METODOLOGI PEMBANGUNAN (MODEL ADDIE)</h2>
+                <div class="inno-addie-grid">
+                  <div class="inno-addie-step">
+                    <span class="addie-letter">A</span>
+                    <h4>Analisis</h4>
+                    <p>Mengenal pasti kekangan latihan konvensional, keperluan silibus (3M, DRABC, AMPLE, CPR, AED) &amp; profil pengguna.</p>
+                  </div>
+                  <div class="inno-addie-step">
+                    <span class="addie-letter">D</span>
+                    <h4>Reka Bentuk</h4>
+                    <p>Merangka 6 langkah berkunci, 16 slaid nota, 35 soalan penilaian, antaramuka responsif &amp; templat borang/sijil.</p>
+                  </div>
+                  <div class="inno-addie-step">
+                    <span class="addie-letter">D</span>
+                    <h4>Pembangunan</h4>
+                    <p>Membina kod sumber SPA, <code>manual.html</code>, integrasi Firebase RTDB, enjin kanvas sijil &amp; Panel Pentadbir.</p>
+                  </div>
+                  <div class="inno-addie-step">
+                    <span class="addie-letter">I</span>
+                    <h4>Pelaksanaan</h4>
+                    <p>Penerbitan langsung melalui GitHub Pages (HTTPS) untuk capaian terus pelajar, staf &amp; pentadbir tanpa pemasangan.</p>
+                  </div>
+                  <div class="inno-addie-step">
+                    <span class="addie-letter">E</span>
+                    <h4>Penilaian</h4>
+                    <p>Pengujian penguncian modul, pemasa video 30s, pengiraan markah automatik, cetakan sijil &amp; eksport CSV.</p>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 8.0 Perbandingan Sebelum vs Selepas -->
+              <section class="inno-section">
+                <h2 class="inno-sec-title">8.0 ANALISIS PERBANDINGAN (SEBELUM VS. SELEPAS INOVASI)</h2>
+                <div class="table-responsive">
+                  <table class="inno-table">
+                    <thead>
+                      <tr>
+                        <th style="width:24%;">Aspek Penilaian</th>
+                        <th style="width:38%;">Sebelum Inovasi (Kaedah Konvensional)</th>
+                        <th style="width:38%;">Selepas Inovasi (Portal Pertolongan Cemas)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Akses Pembelajaran</strong></td>
+                        <td>Terhad kepada tarikh, masa dan kapasiti dewan tertentu.</td>
+                        <td>24/7 secara dalam talian melalui telefon pintar atau komputer.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Kos Bahan &amp; Sijil</strong></td>
+                        <td>Berulang setiap sesi (cetakan modul, kertas ujian, sijil fizikal).</td>
+                        <td><strong>RM 0.00 kos pengehosan</strong>; nota, ujian dan sijil 100% digital.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Kawalan Kefahaman</strong></td>
+                        <td>Sukar mengesahkan pembacaan dan tontonan setiap individu.</td>
+                        <td>Pengesahan bacaan nota, pemasa video &ge; 30s, kuiz &ge; 75% &amp; Ujian Akhir &ge; 80%.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Masa Penyediaan Sijil</strong></td>
+                        <td>3 hingga 14 hari bekerja (menaip nama, semakan &amp; cetakan).</td>
+                        <td><strong>Serta-merta (&lt; 5 saat)</strong> sebaik sahaja peserta lulus Ujian Akhir.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Pengurusan Data Peserta</strong></td>
+                        <td>Borang kehadiran kertas &amp; kemasukan data manual ke Excel.</td>
+                        <td>Segerak automatik ke Firebase RTDB dengan <strong>1-klik Eksport CSV</strong>.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Penyesuaian Templat Sijil</strong></td>
+                        <td>Perlu ubah suai fail reka bentuk luaran secara manual.</td>
+                        <td>Muat naik terus templat PNG/JPG dalam Panel Admin dengan pratonton langsung.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <!-- 9.0 Analisis Kos -->
+              <section class="inno-section">
+                <h2 class="inno-sec-title">9.0 ANALISIS KOS &amp; KEBERKESANAN KOS</h2>
+                <div class="table-responsive">
+                  <table class="inno-table">
+                    <thead>
+                      <tr>
+                        <th>Item Infrastruktur / Pembangunan</th>
+                        <th>Perkhidmatan / Teknologi</th>
+                        <th style="width:20%;">Kos Tahunan (RM)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Pengehosan Web &amp; Sijil Keselamatan SSL</td>
+                        <td>GitHub Pages</td>
+                        <td><strong>RM 0.00</strong></td>
+                      </tr>
+                      <tr>
+                        <td>Pangkalan Data Awan Masa Nyata</td>
+                        <td>Firebase Realtime Database (Pelan Spark)</td>
+                        <td><strong>RM 0.00</strong></td>
+                      </tr>
+                      <tr>
+                        <td>Penstriman Video Tutorial CPR &amp; AED</td>
+                        <td>Google Drive Embed</td>
+                        <td><strong>RM 0.00</strong></td>
+                      </tr>
+                      <tr>
+                        <td>Kod Sumber &amp; Pustaka Pembangunan</td>
+                        <td>HTML5 / CSS3 / Vanilla JavaScript (Sumber Terbuka)</td>
+                        <td><strong>RM 0.00</strong></td>
+                      </tr>
+                      <tr class="inno-total-row">
+                        <td colspan="2"><strong>JUMLAH KOS LANGSUNG OPERASI TAHUNAN</strong></td>
+                        <td><strong>RM 0.00</strong></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="inno-callout">
+                  <strong>Anggaran Penjimatan (Simulasi 500 Peserta Setahun):</strong> Dengan anggaran kos konvensional sebanyak RM 10.00/peserta (cetakan modul RM 5.00 + kertas ujian RM 1.00 + sijil fizikal RM 4.00), penggunaan portal ini berpotensi menjimatkan sehingga <strong>RM 5,000.00 setahun (100% penjimatan percetakan teori &amp; sijil)</strong> di samping menjimatkan puluhan jam kerja pentadbiran.
+                </div>
+              </section>
+
+              <!-- 10.0 Impak & Replikasi -->
+              <section class="inno-section">
+                <h2 class="inno-sec-title">10.0 IMPAK INOVASI, NILAI TAMBAH &amp; POTENSI REPLIKASI</h2>
+                <div class="inno-two-col">
+                  <div class="inno-card-box">
+                    <h4>Impak Utama</h4>
+                    <ul>
+                      <li><strong>Keselamatan Kampus &amp; Komuniti:</strong> Meningkatkan literasi menyelamat nyawa (DRABC, CPR, AED) secara meluas tanpa had kuota.</li>
+                      <li><strong>Kelestarian Hijau (<em>Green Campus</em>):</strong> Pendigitalan 100% nota, manual, ujian, borang pengesahan &amp; sijil mengurangkan penggunaan kertas secara drastik.</li>
+                      <li><strong>Kecekapan Tadbir Urus:</strong> Pemantauan kadar kelulusan masa nyata dan laporan audit CSV sedia dijana pada bila-bila masa.</li>
+                    </ul>
+                  </div>
+                  <div class="inno-card-box">
+                    <h4>Potensi Pengkomersialan &amp; Replikasi</h4>
+                    <ul>
+                      <li>Menyokong penjenamaan semula (<em>white-label</em>) terus melalui Panel Admin (Tab 2 &amp; Tab 3) tanpa ubah kod sumber.</li>
+                      <li>Sedia direplikasi ke Politeknik dan Kolej Komuniti lain di bawah JPPKK, sekolah, universiti, persatuan sukarelawan, serta latihan kesedaran OSH industri.</li>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 11.0 Penyelenggaraan & Penambahbaikan -->
+              <section class="inno-section">
+                <h2 class="inno-sec-title">11.0 PENYELENGGARAAN &amp; CADANGAN PENAMBAHBAIKAN MASA HADAPAN</h2>
+                <ul class="inno-list">
+                  <li><strong>Penyelenggaraan Mudah:</strong> Kemas kini silibus garis panduan perubatan (AHA/NCORT) hanya melibatkan satu fail berstruktur (<code>data.js</code>), manakala pengurusan peserta, maklumat platform, dan templat sijil dikawal sepenuhnya melalui Panel Admin.</li>
+                  <li><strong>Pengesahan Sijil Berasaskan Kod QR:</strong> Cadangan penjanaan kod QR unik pada sijil bagi semakan ketulenan Nombor Siri Sijil secara dalam talian oleh majikan atau penganjur.</li>
+                  <li><strong>Integrasi Firebase Authentication &amp; Tempahan Praktikal:</strong> Cadangan peningkatan keselamatan log masuk berasaskan pelayan serta modul tempahan slot praktikal patung CPR/AED secara bersemuka.</li>
+                </ul>
+              </section>
+
+              <!-- 12.0 Penutup & Pengesahan -->
+              <section class="inno-section">
+                <h2 class="inno-sec-title">12.0 PENUTUP &amp; PENGESAHAN PENYEDIAAN</h2>
+                <p>
+                  Pembangunan <strong>Platform Pembelajaran Asas Pertolongan Cemas</strong> membuktikan bahawa teknologi web moden berkos sifar mampu mentransformasikan latihan keselamatan yang kritikal menjadi lebih mudah diakses, terukur, sistematik, dan mampan. Inovasi ini berpotensi besar memberi impak berpanjangan kepada warga Politeknik METrO Tasek Gelugor serta masyarakat Malaysia secara amnya.
+                </p>
+
+                <div class="inno-sign-grid">
+                  <div class="inno-sign-box">
+                    <span class="sign-role">PEMBANGUN 1</span>
+                    <div class="sign-line"></div>
+                    <strong>Pn. Sarah Binti Mahamud</strong>
+                    <span>Politeknik METrO Tasek Gelugor</span>
+                  </div>
+                  <div class="inno-sign-box">
+                    <span class="sign-role">PEMBANGUN 2</span>
+                    <div class="sign-line"></div>
+                    <strong>En. Muhammad Khairul Ezad Bin Sulaiman</strong>
+                    <span>Politeknik METrO Tasek Gelugor</span>
+                  </div>
+                  <div class="inno-sign-box">
+                    <span class="sign-role">UNIT PENGESAH</span>
+                    <div class="sign-line"></div>
+                    <strong>Unit Keselamatan &amp; Kesihatan</strong>
+                    <span>Politeknik METrO Tasek Gelugor</span>
+                  </div>
+                </div>
+              </section>
+
+              <footer class="inno-footer">
+                <span>Platform Pembelajaran Asas Pertolongan Cemas &bull; Politeknik METrO Tasek Gelugor</span>
+                <span>Dokumen Dalaman Panel Pentadbir (Login Admin)</span>
+              </footer>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
   </main>
@@ -657,7 +1223,7 @@
       <div class="login-logo-wrap" style="margin-bottom:10px;">
         <img src="logo-pmtg.png" alt="Logo Politeknik METrO Tasek Gelugor" class="login-logo-img" style="max-height:46px;" />
       </div>
-      <p class="card-desc">Masukkan ID dan kata laluan pentadbir untuk mengurus peserta, maklumat platform, dan templat sijil.</p>
+      <p class="card-desc">Masukkan ID dan kata laluan pentadbir untuk mengurus peserta, maklumat platform, templat sijil, dan kertas kerja inovasi.</p>
       <form id="admin-login-form" novalidate>
         <div class="form-group">
           <label for="admin-email">ID Pentadbir (E-mel)</label>
