@@ -1010,6 +1010,7 @@
   });
 
   document.getElementById('btn-admin-logout').addEventListener('click', () => {
+    stopSurveyRealTimeSync();
     showView('register');
   });
 
@@ -1021,6 +1022,13 @@
       document.querySelectorAll('#view-admin .mod-panel').forEach((p) => {
         p.classList.toggle('active', p.id === `admin-panel-${target}`);
       });
+      if (target === 'survey') {
+        initSurveyShareUrl();
+        refreshSurveyDashboard();
+        startSurveyRealTimeSync();
+      } else {
+        stopSurveyRealTimeSync();
+      }
     });
   });
 
@@ -1029,12 +1037,19 @@
     renderAdminParticipants();
     loadAdminPlatformForm();
     loadAdminCertForm();
+    initSurveyShareUrl();
     showView('admin');
 
     const cloudList = await cloudFetchParticipants();
     if (cloudList !== null) {
       saveParticipantsDB(cloudList);
       renderAdminParticipants(document.getElementById('admin-search-input').value);
+    }
+
+    const activeAdminTab = document.querySelector('[data-admin-tab].active');
+    if (activeAdminTab && activeAdminTab.dataset.adminTab === 'survey') {
+      refreshSurveyDashboard();
+      startSurveyRealTimeSync();
     }
   }
 
@@ -1351,6 +1366,645 @@
       URL.revokeObjectURL(url);
     });
   }
+
+  // ==================== ADMIN TAB 5: SOAL SELIDIK & ANALISIS MASA NYATA ====================
+  const SURVEY_LOCAL_KEY = 'pertolongan_cemas_survey_v1';
+  let surveyPollTimer = null;
+  let surveyResponsesCache = [];
+  let selectedSurveyQCode = null;
+
+  function getSurveyShareUrl() {
+    if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+      return new URL('soal-selidik.html', window.location.href).href;
+    }
+    return 'https://niagixecommerce-dotcom.github.io/portal-pertolongan-cemas/soal-selidik.html';
+  }
+
+  function initSurveyShareUrl() {
+    const input = document.getElementById('survey-share-url');
+    const openLink = document.getElementById('btn-open-survey-link');
+    const url = getSurveyShareUrl();
+    if (input) input.value = url;
+    if (openLink) openLink.href = url;
+  }
+
+  function loadSurveyLocal() {
+    try {
+      const raw = localStorage.getItem(SURVEY_LOCAL_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveSurveyLocal(list) {
+    try {
+      localStorage.setItem(SURVEY_LOCAL_KEY, JSON.stringify(list));
+    } catch {}
+  }
+
+  async function cloudFetchSurveyResponses() {
+    const base = getFirebaseBase();
+    if (!base) return null;
+    try {
+      const res = await fetch(`${base}/survey_responses.json`, { cache: 'no-store' });
+      if (!res.ok) return null;
+      const obj = await res.json();
+      if (!obj || typeof obj !== 'object') return [];
+      return Object.entries(obj).map(([key, val]) => ({
+        ...val,
+        firebaseKey: key
+      }));
+    } catch {
+      return null;
+    }
+  }
+
+  async function cloudDeleteSurveyResponse(firebaseKey) {
+    const base = getFirebaseBase();
+    if (!base || !firebaseKey) return;
+    try {
+      await fetch(`${base}/survey_responses/${encodeURIComponent(firebaseKey)}.json`, {
+        method: 'DELETE'
+      });
+    } catch {}
+  }
+
+  function startSurveyRealTimeSync() {
+    stopSurveyRealTimeSync();
+    surveyPollTimer = setInterval(() => {
+      if (document.hidden) return;
+      const adminActive = views.admin && views.admin.classList.contains('active');
+      const surveyPanel = document.getElementById('admin-panel-survey');
+      if (!adminActive || !surveyPanel || !surveyPanel.classList.contains('active')) {
+        stopSurveyRealTimeSync();
+        return;
+      }
+      refreshSurveyDashboard();
+    }, 5000);
+  }
+
+  function stopSurveyRealTimeSync() {
+    if (surveyPollTimer) {
+      clearInterval(surveyPollTimer);
+      surveyPollTimer = null;
+    }
+  }
+
+  function interpretMeanScore(mean) {
+    if (mean >= 4.21) return { label: 'Sangat Tinggi', cls: 'lv-high' };
+    if (mean >= 3.41) return { label: 'Tinggi', cls: 'lv-high' };
+    if (mean >= 2.61) return { label: 'Sederhana', cls: 'lv-mid' };
+    if (mean >= 1.81) return { label: 'Rendah', cls: 'lv-low' };
+    return { label: 'Sangat Rendah', cls: 'lv-low' };
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function computeSurveyStats(responses) {
+    const cfg = DATA.surveyConfig;
+    const n = responses.length;
+    const items = cfg.likertQuestions.map((q) => {
+      const counts = [0, 0, 0, 0, 0];
+      const vals = [];
+      responses.forEach((r) => {
+        const v = Number(r.ratings && r.ratings[q.code]);
+        if (v >= 1 && v <= 5) {
+          counts[v - 1] += 1;
+          vals.push(v);
+        }
+      });
+      const countN = vals.length;
+      const mean = countN ? vals.reduce((a, b) => a + b, 0) / countN : 0;
+      const variance = countN
+        ? vals.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / countN
+        : 0;
+      const sd = Math.sqrt(variance);
+      const posCount = counts[3] + counts[4];
+      const posPct = countN ? (posCount / countN) * 100 : 0;
+      return {
+        ...q,
+        counts,
+        countN,
+        mean,
+        sd,
+        posPct,
+        interp: interpretMeanScore(mean)
+      };
+    });
+
+    const overallLikertCounts = [0, 0, 0, 0, 0];
+    items.forEach((it) => {
+      for (let i = 0; i < 5; i += 1) overallLikertCounts[i] += it.counts[i];
+    });
+    const totalRatings = overallLikertCounts.reduce((a, b) => a + b, 0);
+    const overallMean = items.length ? items.reduce((a, it) => a + it.mean, 0) / items.length : 0;
+    const overallSd = items.length ? items.reduce((a, it) => a + it.sd, 0) / items.length : 0;
+    const overallPosPct = totalRatings
+      ? ((overallLikertCounts[3] + overallLikertCounts[4]) / totalRatings) * 100
+      : 0;
+
+    const dimensions = cfg.dimensions.map((d) => {
+      const dimItems = items.filter((it) => it.dimension === d.id);
+      const dMean = dimItems.length ? dimItems.reduce((a, it) => a + it.mean, 0) / dimItems.length : 0;
+      const dSd = dimItems.length ? dimItems.reduce((a, it) => a + it.sd, 0) / dimItems.length : 0;
+      const dPos = dimItems.length ? dimItems.reduce((a, it) => a + it.posPct, 0) / dimItems.length : 0;
+      return {
+        ...d,
+        mean: dMean,
+        sd: dSd,
+        posPct: dPos,
+        interp: interpretMeanScore(dMean),
+        codes: dimItems.map((it) => it.code).join('–')
+      };
+    });
+
+    const categories = {};
+    const genders = {};
+    responses.forEach((r) => {
+      const c = r.category || 'Lain-lain';
+      const g = r.gender || 'Tidak Dinyatakan';
+      categories[c] = (categories[c] || 0) + 1;
+      genders[g] = (genders[g] || 0) + 1;
+    });
+
+    const sortedByMean = [...items].sort((a, b) => b.mean - a.mean);
+    return {
+      n,
+      items,
+      dimensions,
+      overallMean,
+      overallSd,
+      overallPosPct,
+      overallInterp: interpretMeanScore(overallMean),
+      overallLikertCounts,
+      totalRatings,
+      categories,
+      genders,
+      highestItem: sortedByMean[0] || null,
+      lowestItem: sortedByMean[sortedByMean.length - 1] || null
+    };
+  }
+
+  function buildDonutSvg(segments, centerTop, centerBottom) {
+    const total = segments.reduce((a, s) => a + s.value, 0) || 1;
+    const r = 46;
+    const c = 2 * Math.PI * r;
+    let offset = 0;
+    const circles = segments
+      .filter((s) => s.value > 0)
+      .map((s) => {
+        const len = (s.value / total) * c;
+        const dash = `${len.toFixed(2)} ${(c - len).toFixed(2)}`;
+        const segEl = `<circle cx="63" cy="63" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${dash}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 63 63)" />`;
+        offset += len;
+        return segEl;
+      })
+      .join('');
+
+    return `
+      <svg viewBox="0 0 126 126" class="srv-donut-svg" aria-hidden="true">
+        <circle cx="63" cy="63" r="${r}" fill="none" stroke="#e5e7eb" stroke-width="18" />
+        ${circles}
+        <text x="63" y="59" text-anchor="middle" font-family="Oswald, sans-serif" font-size="18" font-weight="700" fill="#1e2024">${escapeHtml(centerTop)}</text>
+        <text x="63" y="75" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="700" fill="#525760">${escapeHtml(centerBottom)}</text>
+      </svg>`;
+  }
+
+  function renderSurveyDetailStrip(stats, code) {
+    const el = document.getElementById('srv-mean-detail');
+    if (!el) return;
+    const item = stats.items.find((it) => it.code === code) || stats.highestItem;
+    if (!item) return;
+    selectedSurveyQCode = item.code;
+    document.querySelectorAll('.srv-bar-row').forEach((row) => {
+      row.classList.toggle('selected', row.dataset.qcode === item.code);
+    });
+    el.innerHTML = `
+      <strong>${item.code} (${escapeHtml(item.shortLabel)}):</strong> ${escapeHtml(item.text)}<br />
+      <span>Min: <strong>${item.mean.toFixed(2)}/5.00</strong> (${item.interp.label}) &bull; SD: <strong>${item.sd.toFixed(2)}</strong> &bull; Positif: <strong>${item.posPct.toFixed(1)}%</strong> &bull; Agihan [STS:${item.counts[0]}, TS:${item.counts[1]}, KS:${item.counts[2]}, S:${item.counts[3]}, SS:${item.counts[4]}]</span>
+    `;
+  }
+
+  function renderSurveyFeedbackList() {
+    const listEl = document.getElementById('srv-feedback-list');
+    if (!listEl) return;
+    const catFilter = (document.getElementById('srv-feedback-cat')?.value || '').trim();
+    const q = (document.getElementById('srv-feedback-search')?.value || '').trim().toLowerCase();
+
+    const filtered = surveyResponsesCache.filter((r) => {
+      if (catFilter && r.category !== catFilter) return false;
+      if (!q) return true;
+      return (
+        (r.feedback || '').toLowerCase().includes(q) ||
+        (r.name || '').toLowerCase().includes(q) ||
+        (r.category || '').toLowerCase().includes(q)
+      );
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<p style="text-align:center;color:#6b7280;padding:18px;margin:0;">Tiada dapatan pandangan sepadan dengan tapisan carian.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered
+      .map(
+        (r, idx) => `
+        <div class="srv-feedback-item">
+          <div class="srv-fb-top">
+            <div class="srv-fb-meta">
+              <span class="q-code" style="background:#b81422;color:#fff;padding:2px 8px;border-radius:5px;font-family:Oswald,sans-serif;font-size:0.76rem;">#${idx + 1}</span>
+              <strong>${escapeHtml(r.name || 'Responden Tanpa Nama')}</strong>
+              <span class="mini-tag">${escapeHtml(r.category || '-')}</span>
+              <span class="mini-tag">${escapeHtml(r.gender || '-')}</span>
+              <span class="cert-status-ok">Min: ${Number(r.meanScore || 0).toFixed(2)} / 5.00</span>
+            </div>
+            <div class="srv-fb-meta">
+              <span style="color:#6b7280;font-size:0.76rem;">${escapeHtml(r.submittedAt || '-')}</span>
+              <button type="button" class="btn-ghost-sm no-print btn-del-survey" data-fkey="${escapeHtml(r.firebaseKey || '')}" data-sid="${escapeHtml(r.id || '')}">Padam</button>
+            </div>
+          </div>
+          <p class="srv-fb-text">"${escapeHtml(r.feedback || '-')}"</p>
+        </div>`
+      )
+      .join('');
+
+    listEl.querySelectorAll('.btn-del-survey').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!window.confirm('Padam rekod maklum balas soal selidik ini?')) return;
+        const fkey = btn.dataset.fkey;
+        const sid = btn.dataset.sid;
+        if (fkey) await cloudDeleteSurveyResponse(fkey);
+        const remaining = surveyResponsesCache.filter((r) =>
+          fkey ? r.firebaseKey !== fkey : r.id !== sid
+        );
+        surveyResponsesCache = remaining;
+        saveSurveyLocal(remaining);
+        renderSurveyAnalytics(remaining);
+      });
+    });
+  }
+
+  function renderSurveyAnalytics(responses) {
+    const emptyEl = document.getElementById('survey-empty-state');
+    const bodyEl = document.getElementById('survey-analytics-body');
+    const metaEl = document.getElementById('survey-report-meta');
+    if (!emptyEl || !bodyEl) return;
+
+    const nowStr = new Date().toLocaleString('ms-MY', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    if (metaEl) {
+      metaEl.textContent = `Politeknik METrO Tasek Gelugor • Jumlah Responden: ${responses.length} • Dijana pada ${nowStr}`;
+    }
+
+    if (responses.length === 0) {
+      emptyEl.classList.remove('hidden');
+      bodyEl.classList.add('hidden');
+      return;
+    }
+
+    emptyEl.classList.add('hidden');
+    bodyEl.classList.remove('hidden');
+
+    const stats = computeSurveyStats(responses);
+
+    // 1. KPI Cards
+    document.getElementById('srv-kpi-n').textContent = stats.n;
+    const catSummary = Object.entries(stats.categories)
+      .map(([k, v]) => `${k}: ${v}`)
+      .join(' • ');
+    document.getElementById('srv-kpi-n-sub').textContent = catSummary || '-';
+
+    document.getElementById('srv-kpi-mean').textContent = `${stats.overallMean.toFixed(2)} / 5.00`;
+    const lvlEl = document.getElementById('srv-kpi-level');
+    lvlEl.textContent = `Tahap ${stats.overallInterp.label}`;
+    lvlEl.className = `srv-level-pill ${stats.overallInterp.cls}`;
+
+    document.getElementById('srv-kpi-pos').textContent = `${stats.overallPosPct.toFixed(1)}%`;
+    document.getElementById('srv-kpi-pos-sub').textContent = `${stats.overallLikertCounts[3] + stats.overallLikertCounts[4]} daripada ${stats.totalRatings} penilaian (Skor 4 & 5)`;
+
+    document.getElementById('srv-kpi-sd').textContent = stats.overallSd.toFixed(2);
+    document.getElementById('srv-kpi-sd-sub').textContent =
+      stats.overallSd <= 0.7
+        ? 'Konsensus tinggi & sangat konsisten'
+        : stats.overallSd <= 1.0
+        ? 'Konsensus sederhana baik'
+        : 'Taburan pandangan pelbagai';
+
+    // 2. Graf 1: Horizontal Mean Bars
+    const meansContainer = document.getElementById('srv-chart-means');
+    meansContainer.innerHTML = stats.items
+      .map((it) => {
+        const pctWidth = Math.min(100, (it.mean / 5) * 100);
+        const fillClass = it.mean >= 4.0 ? 'fill-high' : it.mean >= 3.0 ? 'fill-mid' : '';
+        return `
+          <div class="srv-bar-row" data-qcode="${it.code}" title="${escapeHtml(it.text)}">
+            <span class="srv-bar-label"><strong>${it.code}</strong> ${escapeHtml(it.shortLabel)}</span>
+            <div class="srv-bar-track">
+              <div class="srv-bar-benchmark" title="Penanda aras 4.00"></div>
+              <div class="srv-bar-fill ${fillClass}" style="width:${pctWidth.toFixed(1)}%"></div>
+            </div>
+            <span class="srv-bar-val">${it.mean.toFixed(2)} (${it.posPct.toFixed(0)}%)</span>
+          </div>`;
+      })
+      .join('');
+
+    meansContainer.querySelectorAll('.srv-bar-row').forEach((row) => {
+      row.addEventListener('click', () => renderSurveyDetailStrip(stats, row.dataset.qcode));
+      row.addEventListener('mouseenter', () => renderSurveyDetailStrip(stats, row.dataset.qcode));
+    });
+    renderSurveyDetailStrip(stats, selectedSurveyQCode || (stats.highestItem && stats.highestItem.code));
+
+    // 3. Graf 2: Stacked 100% Likert Distribution
+    const segColors = ['#dc2626', '#f97316', '#eab308', '#22c55e', '#15803d'];
+    const segNames = ['Sangat Tidak Setuju (1)', 'Tidak Setuju (2)', 'Kurang Setuju (3)', 'Setuju (4)', 'Sangat Setuju (5)'];
+    document.getElementById('srv-chart-stacked').innerHTML = stats.items
+      .map((it) => {
+        const segs = it.counts
+          .map((cnt, idx) => {
+            const p = it.countN ? (cnt / it.countN) * 100 : 0;
+            if (p <= 0) return '';
+            const label = p >= 11 ? `${Math.round(p)}%` : '';
+            return `<div class="srv-stack-seg" style="width:${p.toFixed(2)}%;background:${segColors[idx]};" title="${it.code} - ${segNames[idx]}: ${cnt} (${p.toFixed(1)}%)">${label}</div>`;
+          })
+          .join('');
+        return `
+          <div class="srv-stack-row">
+            <span class="srv-stack-code">${it.code}</span>
+            <div class="srv-stack-track">${segs}</div>
+            <span class="srv-stack-pos">${it.posPct.toFixed(0)}%</span>
+          </div>`;
+      })
+      .join('');
+
+    // 4. Graf 3: Dimensions Comparison
+    document.getElementById('srv-chart-dimensions').innerHTML = stats.dimensions
+      .map((d) => {
+        const pctW = Math.min(100, (d.mean / 5) * 100);
+        return `
+          <div class="srv-dim-card">
+            <div class="srv-dim-top">
+              <strong>Dimensi ${d.id}: ${escapeHtml(d.name)} (${d.codes})</strong>
+              <span class="srv-dim-score">${d.mean.toFixed(2)} / 5.00</span>
+            </div>
+            <div class="srv-dim-bar-track">
+              <div class="srv-dim-bar-fill" style="width:${pctW.toFixed(1)}%"></div>
+            </div>
+            <div class="srv-dim-meta">
+              <span>Tahap: <strong>${d.interp.label}</strong> &bull; SD: ${d.sd.toFixed(2)}</span>
+              <span>Kepuasan Positif: <strong>${d.posPct.toFixed(1)}%</strong></span>
+            </div>
+          </div>`;
+      })
+      .join('');
+
+    // 5. Graf 4: Dual Donuts (Categories + Overall Likert)
+    const catPalette = ['#b81422', '#1e2024', '#0284c7', '#157347'];
+    const catSegments = Object.entries(stats.categories).map(([label, value], i) => ({
+      label,
+      value,
+      color: catPalette[i % catPalette.length]
+    }));
+    const likertSegments = DATA.surveyConfig.likertScale.map((s, i) => ({
+      label: `${s.value} - ${s.short}`,
+      value: stats.overallLikertCounts[i],
+      color: segColors[i]
+    }));
+
+    document.getElementById('srv-chart-donuts').innerHTML = `
+      <div class="srv-donut-box">
+        <span class="srv-donut-title">Kategori Responden</span>
+        ${buildDonutSvg(catSegments, String(stats.n), 'Responden')}
+        <div class="srv-donut-legend">
+          ${catSegments
+            .map(
+              (s) => `
+              <div class="srv-donut-legend-row">
+                <span><i class="srv-donut-dot" style="background:${s.color};"></i>${escapeHtml(s.label)}</span>
+                <strong>${s.value} (${((s.value / stats.n) * 100).toFixed(0)}%)</strong>
+              </div>`
+            )
+            .join('')}
+        </div>
+      </div>
+      <div class="srv-donut-box">
+        <span class="srv-donut-title">Agihan Keseluruhan Skala</span>
+        ${buildDonutSvg(likertSegments, `${stats.overallPosPct.toFixed(0)}%`, 'Positif (4-5)')}
+        <div class="srv-donut-legend">
+          ${likertSegments
+            .map(
+              (s) => `
+              <div class="srv-donut-legend-row">
+                <span><i class="srv-donut-dot" style="background:${s.color};"></i>${escapeHtml(s.label)}</span>
+                <strong>${s.value} (${stats.totalRatings ? ((s.value / stats.totalRatings) * 100).toFixed(0) : 0}%)</strong>
+              </div>`
+            )
+            .join('')}
+        </div>
+      </div>`;
+
+    // 6. Descriptive Stats Table
+    const tbody = document.getElementById('srv-stats-tbody');
+    const rowsHtml = stats.items
+      .map(
+        (it) => `
+        <tr>
+          <td><strong>${it.code}</strong></td>
+          <td>${escapeHtml(it.text)}</td>
+          <td class="num-col">${it.counts[0]}</td>
+          <td class="num-col">${it.counts[1]}</td>
+          <td class="num-col">${it.counts[2]}</td>
+          <td class="num-col">${it.counts[3]}</td>
+          <td class="num-col">${it.counts[4]}</td>
+          <td class="num-col"><strong>${it.mean.toFixed(2)}</strong></td>
+          <td class="num-col">${it.sd.toFixed(2)}</td>
+          <td class="num-col"><strong>${it.posPct.toFixed(1)}%</strong></td>
+          <td><span class="srv-level-pill ${it.interp.cls}">${it.interp.label}</span></td>
+        </tr>`
+      )
+      .join('');
+
+    const totalRowHtml = `
+      <tr class="inno-total-row">
+        <td colspan="2"><strong>PURATA / JUMLAH KESELURUHAN (9 ITEM SKALA LIKERT)</strong></td>
+        <td class="num-col"><strong>${stats.overallLikertCounts[0]}</strong></td>
+        <td class="num-col"><strong>${stats.overallLikertCounts[1]}</strong></td>
+        <td class="num-col"><strong>${stats.overallLikertCounts[2]}</strong></td>
+        <td class="num-col"><strong>${stats.overallLikertCounts[3]}</strong></td>
+        <td class="num-col"><strong>${stats.overallLikertCounts[4]}</strong></td>
+        <td class="num-col"><strong>${stats.overallMean.toFixed(2)}</strong></td>
+        <td class="num-col"><strong>${stats.overallSd.toFixed(2)}</strong></td>
+        <td class="num-col"><strong>${stats.overallPosPct.toFixed(1)}%</strong></td>
+        <td><strong>${stats.overallInterp.label}</strong></td>
+      </tr>`;
+    tbody.innerHTML = rowsHtml + totalRowHtml;
+
+    // 7. Automated Comprehensive Narrative Analysis
+    const sortedDims = [...stats.dimensions].sort((a, b) => b.mean - a.mean);
+    const bestDim = sortedDims[0];
+    const genderText = Object.entries(stats.genders)
+      .map(([g, c]) => `${g} seramai ${c} orang (${((c / stats.n) * 100).toFixed(1)}%)`)
+      .join(' dan ');
+    const catText = Object.entries(stats.categories)
+      .map(([k, c]) => `${k} seramai ${c} orang (${((c / stats.n) * 100).toFixed(1)}%)`)
+      .join(', ');
+    const consistencyDesc =
+      stats.overallSd <= 0.7
+        ? 'menunjukkan tahap konsensus yang tinggi serta persepsi yang sangat seragam dalam kalangan responden'
+        : stats.overallSd <= 1.0
+        ? 'menunjukkan taburan maklum balas yang konsisten dan seimbang'
+        : 'menunjukkan kepelbagaian pandangan responden yang wajar diberi perhatian lanjut';
+    const hi = stats.highestItem;
+    const lo = stats.lowestItem;
+    const feedbackCount = responses.filter((r) => (r.feedback || '').trim().length > 0).length;
+
+    document.getElementById('srv-narrative-container').innerHTML = `
+      <div class="srv-narr-block">
+        <h4>1. Ringkasan Profil Responden</h4>
+        <p>Sehingga laporan ini dijana secara masa nyata, seramai <strong>${stats.n} orang responden</strong> telah melengkapkan soal selidik kepuasan penggunaan Platform Pembelajaran Asas Pertolongan Cemas. Dari segi kategori pengguna, pecahan terdiri daripada ${catText}. Berdasarkan jantina pula, penyertaan merangkumi ${genderText}.</p>
+      </div>
+      <div class="srv-narr-block">
+        <h4>2. Analisis Tahap Kepuasan Keseluruhan</h4>
+        <p>Secara keseluruhannya, platform ini mencatat skor min keseluruhan sebanyak <strong>${stats.overallMean.toFixed(2)} daripada 5.00</strong> yang berada pada tahap <strong>${stats.overallInterp.label}</strong>, dengan kadar persetujuan positif (skala Setuju dan Sangat Setuju) mencecah <strong>${stats.overallPosPct.toFixed(1)}%</strong>. Nilai sisihan piawai purata (SD) sebanyak <strong>${stats.overallSd.toFixed(2)}</strong> ${consistencyDesc}.</p>
+      </div>
+      <div class="srv-narr-block">
+        <h4>3. Analisis Mengikut 3 Dimensi Konstruk Utama</h4>
+        <p>${stats.dimensions
+          .map(
+            (d) =>
+              `<strong>Dimensi ${d.id} (${d.name})</strong> merekodkan skor min <strong>${d.mean.toFixed(2)}</strong> (SD = ${d.sd.toFixed(2)}, ${d.posPct.toFixed(1)}% positif, tahap ${d.interp.label})`
+          )
+          .join('; ')}. Dimensi yang memperoleh penilaian tertinggi ialah <strong>Dimensi ${bestDim.id}: ${bestDim.name}</strong> dengan min <strong>${bestDim.mean.toFixed(2)}</strong>, sekali gus membuktikan kekuatan utama inovasi portal ini.</p>
+      </div>
+      <div class="srv-narr-block">
+        <h4>4. Kekuatan Utama &amp; Ruang Penambahbaikan</h4>
+        <p>Item dengan pencapaian tertinggi ialah <strong>${hi.code} (${hi.shortLabel})</strong> — <em>"${escapeHtml(hi.text)}"</em> — dengan skor min <strong>${hi.mean.toFixed(2)}</strong> (SD = ${hi.sd.toFixed(2)}, ${hi.posPct.toFixed(1)}% positif). Sementara itu, item dengan skor paling rendah secara relatif ialah <strong>${lo.code} (${lo.shortLabel})</strong> dengan skor min <strong>${lo.mean.toFixed(2)}</strong> (${lo.posPct.toFixed(1)}% positif, tahap ${lo.interp.label}). ${
+          lo.mean >= 4.0
+            ? 'Walaupun berada pada kedudukan relatif terendah, skor melebihi 4.00 membuktikan semua aspek portal masih berada pada tahap kepuasan yang tinggi dan cemerlang.'
+            : 'Aspek ini dicadangkan untuk diberi keutamaan dalam kitaran penambahbaikan versi portal yang seterusnya.'
+        }</p>
+      </div>
+      <div class="srv-narr-block">
+        <h4>5. Rumusan Dapatan Pandangan Terbuka (Soalan 10)</h4>
+        <p>Sebanyak <strong>${feedbackCount} ulasan dan cadangan terbuka</strong> telah direkodkan oleh responden melalui Soalan 10. Maklum balas kualitatif ini boleh disemak secara terperinci pada senarai dapatan di bawah untuk menyokong penambahbaikan berterusan kandungan modul, antaramuka, dan proses pensijilan portal.</p>
+      </div>
+    `;
+
+    // 8. Open-ended feedback list
+    renderSurveyFeedbackList();
+  }
+
+  async function refreshSurveyDashboard() {
+    const syncEl = document.getElementById('survey-live-sync-time');
+    const localList = loadSurveyLocal();
+    const cloudList = await cloudFetchSurveyResponses();
+
+    let merged = [];
+    if (cloudList !== null) {
+      merged = cloudList;
+      saveSurveyLocal(cloudList);
+    } else {
+      merged = localList;
+    }
+
+    merged.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    surveyResponsesCache = merged;
+    renderSurveyAnalytics(merged);
+
+    if (syncEl) {
+      const t = new Date().toLocaleTimeString('ms-MY', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      syncEl.textContent =
+        cloudList !== null
+          ? `Segerak awan berjaya: ${t} (${merged.length} rekod)`
+          : `Mod setempat: ${t} (${merged.length} rekod)`;
+    }
+  }
+
+  const btnCopySurvey = document.getElementById('btn-copy-survey-link');
+  if (btnCopySurvey) {
+    btnCopySurvey.addEventListener('click', async () => {
+      const input = document.getElementById('survey-share-url');
+      const msg = document.getElementById('survey-copy-msg');
+      if (!input) return;
+      const url = input.value;
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        input.select();
+        document.execCommand('copy');
+      }
+      if (msg) {
+        msg.textContent = '✓ Pautan soal selidik berjaya disalin! Sedia untuk diedarkan.';
+        setTimeout(() => {
+          msg.textContent = '';
+        }, 4000);
+      }
+    });
+  }
+
+  const btnRefreshSurvey = document.getElementById('btn-refresh-survey');
+  if (btnRefreshSurvey) {
+    btnRefreshSurvey.addEventListener('click', () => {
+      refreshSurveyDashboard();
+    });
+  }
+
+  const btnPrintSurvey = document.getElementById('btn-print-survey');
+  if (btnPrintSurvey) {
+    btnPrintSurvey.addEventListener('click', () => {
+      window.print();
+    });
+  }
+
+  const btnExportSurveyCsv = document.getElementById('btn-export-survey-csv');
+  if (btnExportSurveyCsv) {
+    btnExportSurveyCsv.addEventListener('click', () => {
+      if (surveyResponsesCache.length === 0) {
+        window.alert('Tiada data soal selidik untuk dieksport.');
+        return;
+      }
+      const qCodes = DATA.surveyConfig.likertQuestions.map((q) => q.code);
+      const header = ['Bil', 'Tarikh & Masa', 'Nama Responden', 'Kategori', 'Jantina', ...qCodes, 'Min Individu', 'S10 Dapatan Pandangan'];
+      const rows = surveyResponsesCache.map((r, i) => [
+        i + 1,
+        `"${(r.submittedAt || '').replace(/"/g, '""')}"`,
+        `"${(r.name || '').replace(/"/g, '""')}"`,
+        `"${(r.category || '').replace(/"/g, '""')}"`,
+        `"${(r.gender || '').replace(/"/g, '""')}"`,
+        ...qCodes.map((c) => (r.ratings && r.ratings[c] ? r.ratings[c] : '')),
+        Number(r.meanScore || 0).toFixed(2),
+        `"${(r.feedback || '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`
+      ]);
+      const csv = '\ufeff' + [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Analisis_Soal_Selidik_Pertolongan_Cemas.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  const srvSearchInput = document.getElementById('srv-feedback-search');
+  if (srvSearchInput) srvSearchInput.addEventListener('input', renderSurveyFeedbackList);
+  const srvCatSelect = document.getElementById('srv-feedback-cat');
+  if (srvCatSelect) srvCatSelect.addEventListener('change', renderSurveyFeedbackList);
 
   // ==================== INITIALIZE ====================
   applyPlatformSettings();

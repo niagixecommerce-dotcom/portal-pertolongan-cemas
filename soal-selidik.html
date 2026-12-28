@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soal Selidik Kepuasan Penggunaan — Platform Asas Pertolongan Cemas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crimson: #b81422;
+      --crimson-dark: #8c0d17;
+      --crimson-light: #fdf2f3;
+      --ink: #1e2024;
+      --ink-muted: #525760;
+      --bg-page: #f2f3f5;
+      --border-subtle: #e2e4e9;
+      --success: #157347;
+      --success-bg: #e7f6ee;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      line-height: 1.55;
+    }
+
+    h1, h2, h3, .brush-ribbon {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-logo {
+      height: 34px;
+      width: auto;
+    }
+
+    .topbar-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--crimson-light);
+      color: var(--crimson-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .top-progress-track {
+      height: 4px;
+      background: #e5e7eb;
+      width: 100%;
+    }
+
+    .top-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--crimson);
+      transition: width 0.25s ease;
+    }
+
+    .survey-wrap {
+      max-width: 880px;
+      margin: 24px auto 64px;
+      padding: 0 16px;
+    }
+
+    .survey-sheet {
+      background: #fff;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 12px 32px rgba(18, 20, 24, 0.08);
+    }
+
+    .survey-accent svg {
+      display: block;
+      width: 100%;
+      height: 68px;
+    }
+
+    .survey-header {
+      padding: 18px 34px 24px;
+      text-align: center;
+      border-bottom: 2px solid var(--border-subtle);
+    }
+
+    .survey-logo {
+      max-height: 56px;
+      margin: 0 auto 10px;
+      display: block;
+    }
+
+    .brush-ribbon {
+      display: inline-block;
+      background: var(--crimson);
+      color: #fff;
+      padding: 5px 22px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      clip-path: polygon(4% 8%, 97% 0%, 100% 35%, 96% 92%, 3% 98%, 0% 45%);
+      margin-bottom: 10px;
+    }
+
+    .survey-header h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+
+    .survey-header p {
+      margin: 0 auto;
+      max-width: 660px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .survey-body {
+      padding: 28px 34px 36px;
+    }
+
+    .section-block {
+      margin-bottom: 28px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--crimson);
+    }
+
+    .section-badge {
+      background: var(--crimson);
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--ink);
+      text-transform: uppercase;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .form-group input[type="text"],
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(184, 20, 34, 0.12);
+    }
+
+    .scale-legend {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      background: var(--crimson-light);
+      border: 1px solid #f2cfd3;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+
+    .legend-item {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--ink);
+    }
+
+    .legend-item strong {
+      display: block;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.05rem;
+      color: var(--crimson-dark);
+    }
+
+    .dim-subhead {
+      margin: 20px 0 10px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--crimson-dark);
+      background: #fafafa;
+      border-left: 4px solid var(--crimson);
+      padding: 7px 12px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .likert-card {
+      background: #fafafa;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      transition: border-color 0.18s, background 0.18s;
+    }
+
+    .likert-card.answered {
+      border-color: #cbd5e1;
+      background: #fff;
+    }
+
+    .likert-card.error {
+      border-color: var(--crimson);
+      background: #fef2f2;
+    }
+
+    .likert-q-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .q-code {
+      background: var(--ink);
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .q-text {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .likert-options {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .likert-opt {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .likert-opt input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .likert-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-subtle);
+      background: #fff;
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+
+    .likert-pill strong {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.15rem;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .likert-pill span {
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    .likert-opt:hover .likert-pill {
+      border-color: var(--crimson);
+    }
+
+    .likert-opt input:checked + .likert-pill {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(184, 20, 34, 0.25);
+    }
+
+    .likert-opt input:checked + .likert-pill strong,
+    .likert-opt input:checked + .likert-pill span {
+      color: #fff;
+    }
+
+    .open-card {
+      background: #fafafa;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .open-card.error {
+      border-color: var(--crimson);
+      background: #fef2f2;
+    }
+
+    .form-error-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1.5px solid var(--crimson);
+      color: var(--crimson-dark);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .form-error-banner.show {
+      display: block;
+    }
+
+    .submit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .submit-note {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .btn-primary {
+      background: var(--crimson);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 26px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background 0.16s;
+    }
+
+    .btn-primary:hover { background: var(--crimson-dark); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: #fff;
+      color: var(--ink);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    .success-panel {
+      display: none;
+      text-align: center;
+      padding: 46px 28px 52px;
+    }
+
+    .success-panel.show {
+      display: block;
+    }
+
+    .success-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--success-bg);
+      color: var(--success);
+      font-size: 2rem;
+      font-weight: 800;
+      display: inline-grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+
+    .success-panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+      color: var(--ink);
+    }
+
+    .success-panel p {
+      margin: 0 auto 18px;
+      max-width: 540px;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .success-score-box {
+      display: inline-flex;
+      flex-direction: column;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--success);
+      border-radius: 12px;
+      padding: 14px 28px;
+      margin-bottom: 24px;
+    }
+
+    .success-score-box span {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .success-score-box strong {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.85rem;
+      color: var(--success);
+    }
+
+    .success-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .survey-footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 720px) {
+      .survey-header, .survey-body {
+        padding: 18px 16px 24px;
+      }
+
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .scale-legend {
+        grid-template-columns: repeat(5, 1fr);
+        padding: 10px 6px;
+        gap: 4px;
+      }
+
+      .legend-item {
+        font-size: 0.66rem;
+      }
+
+      .likert-options {
+        gap: 5px;
+      }
+
+      .likert-pill {
+        padding: 8px 3px;
+      }
+
+      .likert-pill span {
+        font-size: 0.62rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <img src="logo-pmtg.png" alt="Logo Politeknik METrO Tasek Gelugor" class="topbar-logo" />
+        <span class="topbar-title">SOAL SELIDIK KEPUASAN PLATFORM</span>
+      </div>
+      <span class="progress-pill" id="survey-progress-pill">0 / 10 Soalan Dijawab</span>
+    </div>
+  </header>
+  <div class="top-progress-track">
+    <div class="top-progress-fill" id="survey-progress-fill"></div>
+  </div>
+
+  <main class="survey-wrap">
+    <div class="survey-sheet">
+      <div class="survey-accent" aria-hidden="true">
+        <svg viewBox="0 0 800 80" preserveAspectRatio="none" fill="none">
+          <path d="M0,0 L800,0 L800,48 C690,66 600,28 500,54 C390,80 290,34 190,58 C95,78 35,44 0,62 Z" fill="#B81422"/>
+          <path d="M0,0 L640,0 C530,38 420,22 310,46 C195,68 85,30 0,50 Z" fill="#8C0D17" opacity="0.72"/>
+        </svg>
+      </div>
+
+      <div class="survey-header">
+        <img src="logo-pmtg.png" alt="Logo Politeknik METrO Tasek Gelugor" class="survey-logo" />
+        <div class="brush-ribbon">BORANG SOAL SELIDIK PENGGUNA</div>
+        <h1>Kepuasan Penggunaan Platform Asas Pertolongan Cemas</h1>
+        <p>
+          Maklum balas anda amat penting bagi menilai keberkesanan dan menambah baik kualiti <strong>Platform Pembelajaran Asas Pertolongan Cemas</strong> Politeknik METrO Tasek Gelugor. Borang ini mengandungi <strong>9 soalan skala Likert</strong> dan <strong>1 soalan dapatan pandangan</strong> (anggaran masa: 2 minit).
+        </p>
+      </div>
+
+      <!-- FORM VIEW -->
+      <form id="survey-form" class="survey-body" novalidate>
+        <!-- Respondent Profile -->
+        <section class="section-block">
+          <div class="section-head">
+            <span class="section-badge">BAHAGIAN A</span>
+            <h2>Profil Ringkas Responden</h2>
+          </div>
+          <div class="profile-grid">
+            <div class="form-group">
+              <label for="resp-name">Nama Penuh (Pilihan / Opsyenal)</label>
+              <input type="text" id="resp-name" placeholder="Kosongkan jika ingin tanpa nama" />
+            </div>
+            <div class="form-group">
+              <label for="resp-category">Kategori Responden *</label>
+              <select id="resp-category" required>
+                <option value="">-- Pilih Kategori --</option>
+                <option value="Pelajar">Pelajar</option>
+                <option value="Pensyarah / Staf">Pensyarah / Staf</option>
+                <option value="Masyarakat Awam / Luar">Masyarakat Awam / Luar</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="resp-gender">Jantina *</label>
+              <select id="resp-gender" required>
+                <option value="">-- Pilih Jantina --</option>
+                <option value="Lelaki">Lelaki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9 Likert Questions -->
+        <section class="section-block">
+          <div class="section-head">
+            <span class="section-badge">BAHAGIAN B</span>
+            <h2>Penilaian Kepuasan Penggunaan (9 Soalan Skala Likert)</h2>
+          </div>
+
+          <div class="scale-legend" aria-label="Panduan Skala Likert 1 hingga 5">
+            <div class="legend-item"><strong>1</strong>Sangat Tidak Setuju</div>
+            <div class="legend-item"><strong>2</strong>Tidak Setuju</div>
+            <div class="legend-item"><strong>3</strong>Kurang Setuju</div>
+            <div class="legend-item"><strong>4</strong>Setuju</div>
+            <div class="legend-item"><strong>5</strong>Sangat Setuju</div>
+          </div>
+
+          <div id="likert-questions-container"></div>
+        </section>
+
+        <!-- 1 Open-ended Feedback Question -->
+        <section class="section-block">
+          <div class="section-head">
+            <span class="section-badge">BAHAGIAN C</span>
+            <h2>Dapatan Pandangan &amp; Cadangan Penambahbaikan (1 Soalan)</h2>
+          </div>
+          <div class="open-card" id="open-question-card">
+            <div class="likert-q-row">
+              <span class="q-code">S10</span>
+              <p class="q-text" id="open-question-label"></p>
+            </div>
+            <div class="form-group">
+              <textarea id="resp-feedback" rows="4" placeholder="Kongsi pengalaman anda menggunakan platform ini, bahagian yang paling bermanfaat, atau cadangan penambahbaikan..." required></textarea>
+            </div>
+          </div>
+        </section>
+
+        <div id="form-error-banner" class="form-error-banner" role="alert"></div>
+
+        <div class="submit-row">
+          <span class="submit-note">Semua maklum balas disegerakkan secara masa nyata dan direkodkan secara sulit untuk analisis kualiti.</span>
+          <button type="submit" id="btn-submit-survey" class="btn-primary">
+            Hantar Soal Selidik
+          </button>
+        </div>
+      </form>
+
+      <!-- SUCCESS VIEW -->
+      <div id="survey-success" class="success-panel">
+        <div class="success-icon">&#10003;</div>
+        <h2>Terima Kasih Atas Maklum Balas Anda!</h2>
+        <p>
+          Jawapan soal selidik anda telah berjaya direkodkan secara masa nyata ke dalam sistem analisis pentadbir. Sumbangan pandangan anda amat dihargai bagi menambah baik portal ini.
+        </p>
+        <div class="success-score-box">
+          <span>PURATA PENILAIAN ANDA</span>
+          <strong id="submitted-mean-score">5.00 / 5.00</strong>
+        </div>
+        <div class="success-actions">
+          <a href="index.html" class="btn-primary">Kembali ke Portal Pembelajaran</a>
+          <button type="button" id="btn-submit-another" class="btn-ghost">Isi Borang Baharu</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="survey-footer">
+      Platform Pembelajaran Asas Pertolongan Cemas &bull; Politeknik METrO Tasek Gelugor
+    </div>
+  </main>
+
+  <script src="data.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const DATA = window.COURSE_DATA;
+      const CFG = DATA.surveyConfig;
+      const SURVEY_LOCAL_KEY = 'pertolongan_cemas_survey_v1';
+
+      const container = document.getElementById('likert-questions-container');
+      const openLabel = document.getElementById('open-question-label');
+      const form = document.getElementById('survey-form');
+      const errorBanner = document.getElementById('form-error-banner');
+      const progressPill = document.getElementById('survey-progress-pill');
+      const progressFill = document.getElementById('survey-progress-fill');
+      const submitBtn = document.getElementById('btn-submit-survey');
+      const successPanel = document.getElementById('survey-success');
+
+      openLabel.textContent = CFG.openQuestion.text;
+
+      // Render 9 Likert questions grouped by dimension
+      let html = '';
+      CFG.dimensions.forEach((dim) => {
+        const qs = CFG.likertQuestions.filter((q) => q.dimension === dim.id);
+        html += `<div class="dim-subhead">Dimensi ${dim.id}: ${dim.name}</div>`;
+        qs.forEach((q) => {
+          html += `
+            <div class="likert-card" data-qcode="${q.code}">
+              <div class="likert-q-row">
+                <span class="q-code">${q.code}</span>
+                <p class="q-text">${q.text}</p>
+              </div>
+              <div class="likert-options">
+                ${CFG.likertScale
+                  .map(
+                    (s) => `
+                    <label class="likert-opt">
+                      <input type="radio" name="likert_${q.code}" value="${s.value}" required />
+                      <span class="likert-pill">
+                        <strong>${s.value}</strong>
+                        <span>${s.label}</span>
+                      </span>
+                    </label>`
+                  )
+                  .join('')}
+              </div>
+            </div>`;
+        });
+      });
+      container.innerHTML = html;
+
+      function updateProgress() {
+        let answered = 0;
+        CFG.likertQuestions.forEach((q) => {
+          const checked = form.querySelector(`input[name="likert_${q.code}"]:checked`);
+          const card = container.querySelector(`.likert-card[data-qcode="${q.code}"]`);
+          if (checked) {
+            answered += 1;
+            if (card) {
+              card.classList.add('answered');
+              card.classList.remove('error');
+            }
+          }
+        });
+        const fb = document.getElementById('resp-feedback').value.trim();
+        if (fb.length > 0) {
+          answered += 1;
+          document.getElementById('open-question-card').classList.remove('error');
+        }
+        progressPill.textContent = `${answered} / 10 Soalan Dijawab`;
+        progressFill.style.width = `${Math.round((answered / 10) * 100)}%`;
+      }
+
+      form.addEventListener('change', updateProgress);
+      document.getElementById('resp-feedback').addEventListener('input', updateProgress);
+
+      function saveSurveyLocal(record) {
+        try {
+          const existing = JSON.parse(localStorage.getItem(SURVEY_LOCAL_KEY) || '[]');
+          existing.push(record);
+          localStorage.setItem(SURVEY_LOCAL_KEY, JSON.stringify(existing));
+        } catch {}
+      }
+
+      async function postSurveyCloud(record) {
+        const base = (DATA.firebaseDbUrl || '').trim().replace(/\/+$/, '');
+        if (!base) return null;
+        try {
+          const res = await fetch(`${base}/survey_responses.json`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(record)
+          });
+          if (!res.ok) return null;
+          return await res.json();
+        } catch {
+          return null;
+        }
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorBanner.classList.remove('show');
+        errorBanner.textContent = '';
+
+        const name = document.getElementById('resp-name').value.trim() || 'Responden Tanpa Nama';
+        const category = document.getElementById('resp-category').value;
+        const gender = document.getElementById('resp-gender').value;
+        const feedback = document.getElementById('resp-feedback').value.trim();
+
+        const missing = [];
+        let firstErrorEl = null;
+
+        if (!category) {
+          missing.push('Kategori Responden');
+          firstErrorEl = firstErrorEl || document.getElementById('resp-category');
+        }
+        if (!gender) {
+          missing.push('Jantina');
+          firstErrorEl = firstErrorEl || document.getElementById('resp-gender');
+        }
+
+        const ratings = {};
+        let sum = 0;
+        CFG.likertQuestions.forEach((q) => {
+          const checked = form.querySelector(`input[name="likert_${q.code}"]:checked`);
+          const card = container.querySelector(`.likert-card[data-qcode="${q.code}"]`);
+          if (!checked) {
+            missing.push(q.code);
+            if (card) {
+              card.classList.add('error');
+              firstErrorEl = firstErrorEl || card;
+            }
+          } else {
+            const val = Number(checked.value);
+            ratings[q.code] = val;
+            sum += val;
+          }
+        });
+
+        if (!feedback) {
+          missing.push('S10 (Dapatan Pandangan)');
+          const openCard = document.getElementById('open-question-card');
+          openCard.classList.add('error');
+          firstErrorEl = firstErrorEl || openCard;
+        }
+
+        if (missing.length > 0) {
+          errorBanner.textContent = `Sila lengkapkan bahagian berikut sebelum menghantar: ${missing.join(', ')}.`;
+          errorBanner.classList.add('show');
+          if (firstErrorEl) {
+            firstErrorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Menghantar Maklum Balas...';
+
+        const now = new Date();
+        const mean = Number((sum / CFG.likertQuestions.length).toFixed(2));
+        const record = {
+          id: `SRV-${now.getTime()}-${Math.floor(1000 + Math.random() * 9000)}`,
+          name,
+          category,
+          gender,
+          ratings,
+          meanScore: mean,
+          feedback,
+          submittedAt: now.toLocaleString('ms-MY', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }),
+          timestamp: now.getTime()
+        };
+
+        const cloudRes = await postSurveyCloud(record);
+        if (cloudRes && cloudRes.name) {
+          record.firebaseKey = cloudRes.name;
+        }
+        saveSurveyLocal(record);
+
+        document.getElementById('submitted-mean-score').textContent = `${mean.toFixed(2)} / 5.00`;
+        form.style.display = 'none';
+        successPanel.classList.add('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('btn-submit-another').addEventListener('click', () => {
+        form.reset();
+        container.querySelectorAll('.likert-card').forEach((c) => c.classList.remove('answered', 'error'));
+        document.getElementById('open-question-card').classList.remove('error');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Hantar Soal Selidik';
+        successPanel.classList.remove('show');
+        form.style.display = 'block';
+        updateProgress();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
+</body>
+</html>
