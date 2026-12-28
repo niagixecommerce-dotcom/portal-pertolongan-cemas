@@ -1369,6 +1369,39 @@
 
   // ==================== ADMIN TAB 5: SOAL SELIDIK & ANALISIS MASA NYATA ====================
   const SURVEY_LOCAL_KEY = 'pertolongan_cemas_survey_v1';
+  const FALLBACK_SURVEY_CONFIG = {
+    title: 'Soal Selidik Kepuasan Penggunaan Platform Pembelajaran Asas Pertolongan Cemas',
+    likertScale: [
+      { value: 1, short: 'STS', label: 'Sangat Tidak Setuju' },
+      { value: 2, short: 'TS', label: 'Tidak Setuju' },
+      { value: 3, short: 'KS', label: 'Kurang Setuju' },
+      { value: 4, short: 'S', label: 'Setuju' },
+      { value: 5, short: 'SS', label: 'Sangat Setuju' }
+    ],
+    dimensions: [
+      { id: 'A', name: 'Kemudahan Penggunaan & Antaramuka' },
+      { id: 'B', name: 'Kualiti Kandungan & Pembelajaran' },
+      { id: 'C', name: 'Keberkesanan, Pensijilan & Kepuasan' }
+    ],
+    likertQuestions: [
+      { code: 'S1', dimension: 'A', shortLabel: 'Akses & Navigasi', text: 'Platform ini mudah diakses dan dinavigasi melalui komputer atau telefon pintar.' },
+      { code: 'S2', dimension: 'A', shortLabel: 'Paparan & Antaramuka', text: 'Susun atur paparan, warna, dan tipografi portal adalah jelas, kemas, serta mesra pengguna.' },
+      { code: 'S3', dimension: 'A', shortLabel: 'Pendaftaran & Aliran Modul', text: 'Proses pendaftaran peserta dan aliran pembelajaran bermodul (Modul 01–05) mudah difahami.' },
+      { code: 'S4', dimension: 'B', shortLabel: 'Kualiti Nota & Slaid', text: 'Nota bergambar, slaid ringkas, dan panduan langkah demi langkah mudah difahami serta relevan.' },
+      { code: 'S5', dimension: 'B', shortLabel: 'Video Tutorial CPR & AED', text: 'Video tutorial CPR dan AED membantu meningkatkan kefahaman praktikal pertolongan cemas.' },
+      { code: 'S6', dimension: 'B', shortLabel: 'Keberkesanan Kuiz & Ujian', text: 'Kuiz setiap modul dan Ujian Akhir (syarat lulus 80%) berkesan untuk menguji tahap penguasaan saya.' },
+      { code: 'S7', dimension: 'C', shortLabel: 'Penjanaan Sijil Automatik', text: 'Penjanaan Borang Pengesahan dan Sijil Digital secara automatik sangat membantu dan menjimatkan masa.' },
+      { code: 'S8', dimension: 'C', shortLabel: 'Keyakinan Bertindak Cemas', text: 'Platform ini meningkatkan keyakinan dan kesediaan saya untuk bertindak semasa situasi kecemasan.' },
+      { code: 'S9', dimension: 'C', shortLabel: 'Kepuasan & Syor Keseluruhan', text: 'Secara keseluruhannya, saya berpuas hati dengan penggunaan platform ini dan akan mengesyorkannya kepada orang lain.' }
+    ],
+    openQuestion: {
+      code: 'S10',
+      text: 'Nyatakan pandangan, ulasan, atau cadangan penambahbaikan anda terhadap Platform Pembelajaran Asas Pertolongan Cemas ini.'
+    }
+  };
+  function getSurveyConfig() {
+    return (DATA && DATA.surveyConfig) ? DATA.surveyConfig : FALLBACK_SURVEY_CONFIG;
+  }
   let surveyPollTimer = null;
   let surveyResponsesCache = [];
   let selectedSurveyQCode = null;
@@ -1468,7 +1501,7 @@
   }
 
   function computeSurveyStats(responses) {
-    const cfg = DATA.surveyConfig;
+    const cfg = getSurveyConfig();
     const n = responses.length;
     const items = cfg.likertQuestions.map((q) => {
       const counts = [0, 0, 0, 0, 0];
@@ -1776,7 +1809,7 @@
       value,
       color: catPalette[i % catPalette.length]
     }));
-    const likertSegments = DATA.surveyConfig.likertScale.map((s, i) => ({
+    const likertSegments = getSurveyConfig().likertScale.map((s, i) => ({
       label: `${s.value} - ${s.short}`,
       value: stats.overallLikertCounts[i],
       color: segColors[i]
@@ -1978,7 +2011,7 @@
         window.alert('Tiada data soal selidik untuk dieksport.');
         return;
       }
-      const qCodes = DATA.surveyConfig.likertQuestions.map((q) => q.code);
+      const qCodes = getSurveyConfig().likertQuestions.map((q) => q.code);
       const header = ['Bil', 'Tarikh & Masa', 'Nama Responden', 'Kategori', 'Jantina', ...qCodes, 'Min Individu', 'S10 Dapatan Pandangan'];
       const rows = surveyResponsesCache.map((r, i) => [
         i + 1,
