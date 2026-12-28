@@ -1402,6 +1402,186 @@
   function getSurveyConfig() {
     return (DATA && DATA.surveyConfig) ? DATA.surveyConfig : FALLBACK_SURVEY_CONFIG;
   }
+
+  let currentSurveyLang = 'ms';
+
+  const SURVEY_EN_META = {
+    dimensions: {
+      A: 'Usability & User Interface',
+      B: 'Content & Learning Quality',
+      C: 'Effectiveness, Certification & Satisfaction'
+    },
+    items: {
+      S1: { shortLabel: 'Access & Navigation', text: 'The platform is easy to access and navigate on a computer or smartphone.' },
+      S2: { shortLabel: 'Layout & Interface', text: 'The portal layout, colors, and typography are clear, neat, and user-friendly.' },
+      S3: { shortLabel: 'Registration & Flow', text: 'The participant registration process and modular learning flow (Modules 01–05) are easy to understand.' },
+      S4: { shortLabel: 'Notes & Slides Quality', text: 'The illustrated notes, concise slides, and step-by-step guides are easy to understand and relevant.' },
+      S5: { shortLabel: 'CPR & AED Videos', text: 'The CPR and AED video tutorials help improve practical understanding of first aid.' },
+      S6: { shortLabel: 'Quizzes & Final Exam', text: 'The module quizzes and Final Exam (80% passing requirement) effectively assess my mastery.' },
+      S7: { shortLabel: 'Automated Certification', text: 'Automated generation of the Verification Form and Digital Certificate is very helpful and time-saving.' },
+      S8: { shortLabel: 'Emergency Confidence', text: 'This platform increases my confidence and readiness to respond during an emergency.' },
+      S9: { shortLabel: 'Overall Satisfaction', text: 'Overall, I am satisfied with using this platform and would recommend it to others.' }
+    },
+    categories: {
+      'Pelajar': 'Student',
+      'Pensyarah / Staf': 'Lecturer / Staff',
+      'Masyarakat Awam / Luar': 'General Public',
+      'Lain-lain': 'Others'
+    },
+    genders: {
+      'Lelaki': 'Male',
+      'Perempuan': 'Female',
+      'Tidak Dinyatakan': 'Not Specified'
+    }
+  };
+
+  const SURVEY_UI_COPY = {
+    ms: {
+      ribbon: 'ANALISIS DAPATAN SOAL SELIDIK',
+      title: 'LAPORAN KEPUASAN PENGGUNAAN PLATFORM ASAS PERTOLONGAN CEMAS',
+      printBtn: 'Cetak / Simpan Laporan PDF',
+      wordBtn: 'Muat Turun Laporan Word (.doc)',
+      wordBtnShort: 'Muat Turun Word (.doc)',
+      kpiN: 'Jumlah Responden (N)',
+      kpiMean: 'Skor Min Keseluruhan',
+      kpiPos: 'Kepuasan Positif (Skor 4 & 5)',
+      kpiSd: 'Sisihan Piawai Purata (SD)',
+      g1Title: 'Graf 1: Skor Min Mengikut Item (S1 – S9)',
+      g1Desc: 'Klik atau halakan kursor pada bar untuk melihat perincian penuh item. Garis putus menunjukkan penanda aras 4.00 (Tahap Tinggi).',
+      g2Title: 'Graf 2: Taburan Peratusan Skala Likert (1 – 5)',
+      g2Desc: 'Peratusan agihan jawapan daripada Sangat Tidak Setuju (1) hingga Sangat Setuju (5) bagi setiap soalan.',
+      g3Title: 'Graf 3: Purata Skor Min Mengikut 3 Dimensi Utama',
+      g3Desc: 'Perbandingan prestasi mengikut konstruk Kemudahan Penggunaan, Kualiti Kandungan, dan Keberkesanan & Kepuasan.',
+      g4Title: 'Graf 4: Profil Responden & Agihan Keseluruhan Skala',
+      g4Desc: 'Pecahan kategori responden dan taburan keseluruhan semua jawapan skala Likert (S1–S9).',
+      tblTitle: 'Jadual Analisis Statistik Deskriptif Lengkap (S1 – S9)',
+      tblDesc: 'Kekerapan (<em>f</em>), skor min, sisihan piawai (SD), peratus persetujuan positif, dan tahap interpretasi bagi setiap item.',
+      footnote: '<strong>Panduan Interpretasi Skor Min:</strong> 4.21 &ndash; 5.00 = Sangat Tinggi &nbsp;|&nbsp; 3.41 &ndash; 4.20 = Tinggi &nbsp;|&nbsp; 2.61 &ndash; 3.40 = Sederhana &nbsp;|&nbsp; 1.81 &ndash; 2.60 = Rendah &nbsp;|&nbsp; 1.00 &ndash; 1.80 = Sangat Rendah.',
+      narrTitle: 'Huraian Lengkap Analisis Hasil Dapatan (Dijana Automatik)',
+      narrDesc: 'Rumusan analitik terperinci berdasarkan data terkini yang dikumpulkan secara masa nyata &mdash; sedia digunakan untuk laporan penilaian dan kertas kerja inovasi.',
+      fbTitle: 'Dapatan Pandangan & Cadangan Responden (Soalan 10)',
+      fbDesc: 'Senarai penuh ulasan terbuka dan cadangan penambahbaikan daripada responden.',
+      fbSearchPlaceholder: 'Cari komen atau nama...',
+      fbAllCat: 'Semua Kategori',
+      footerLeft: 'Laporan Analisis Kepuasan Penggunaan Platform • Politeknik METrO Tasek Gelugor',
+      footerRight: 'Dijana secara automatik melalui Panel Pentadbir (Login Admin)',
+      scaleShort: ['STS', 'TS', 'KS', 'S', 'SS'],
+      scaleFull: ['Sangat Tidak Setuju (1)', 'Tidak Setuju (2)', 'Kurang Setuju (3)', 'Setuju (4)', 'Sangat Setuju (5)'],
+      theadCols: ['Kod', 'Pernyataan Item Soal Selidik', 'STS (1)', 'TS (2)', 'KS (3)', 'S (4)', 'SS (5)', 'Min', 'SD', '% Positif', 'Tahap'],
+      totalRowLabel: 'PURATA / JUMLAH KESELURUHAN (9 ITEM SKALA LIKERT)',
+      donutCatTitle: 'Kategori Responden',
+      donutCatCenter: 'Responden',
+      donutScaleTitle: 'Agihan Keseluruhan Skala',
+      donutScaleCenter: 'Positif (4-5)',
+      dimPrefix: 'Dimensi',
+      levelPrefix: 'Tahap',
+      posLabel: 'Kepuasan Positif',
+      meanLabel: 'Min',
+      posShort: 'Positif',
+      distLabel: 'Agihan',
+      anonLabel: 'Responden Tanpa Nama',
+      delLabel: 'Padam',
+      noFeedback: 'Tiada dapatan pandangan sepadan dengan tapisan carian.',
+      wordTitle: 'Laporan Analisis Soal Selidik - Platform Pembelajaran Asas Pertolongan Cemas',
+      wordFileName: 'Laporan_Analisis_Soal_Selidik_Pertolongan_Cemas_BM.doc',
+      wordH1: 'LAPORAN ANALISIS DAPATAN SOAL SELIDIK KEPUASAN PENGGUNAAN PLATFORM',
+      wordSec1: '1. Ringkasan Petunjuk Prestasi Utama (KPI)',
+      wordSec2: '2. Analisis Mengikut 3 Dimensi Konstruk',
+      wordSec3: '3. Jadual Analisis Statistik Deskriptif Lengkap (S1 – S9)',
+      wordSec4: '4. Huraian Lengkap Analisis Dapatan',
+      wordSec5: '5. Senarai Dapatan Pandangan & Cadangan Responden (Soalan 10)',
+      wordDimCol: 'Dimensi Konstruk',
+      wordFbCols: ['Bil', 'Responden', 'Min', 'Pandangan / Cadangan (S10)', 'Tarikh'],
+      noDataPrint: 'Belum ada data maklum balas soal selidik untuk dicetak.',
+      noDataWord: 'Belum ada data maklum balas soal selidik untuk dimuat turun.'
+    },
+    en: {
+      ribbon: 'SURVEY FINDINGS & ANALYTICS',
+      title: 'USER SATISFACTION REPORT: BASIC FIRST AID LEARNING PLATFORM',
+      printBtn: 'Print / Save PDF Report',
+      wordBtn: 'Download Word Report (.doc)',
+      wordBtnShort: 'Download Word (.doc)',
+      kpiN: 'Total Respondents (N)',
+      kpiMean: 'Overall Mean Score',
+      kpiPos: 'Positive Satisfaction (Scores 4 & 5)',
+      kpiSd: 'Average Standard Deviation (SD)',
+      g1Title: 'Chart 1: Mean Score by Item (S1 – S9)',
+      g1Desc: 'Click or hover over any bar to view full item details. The dashed line indicates the 4.00 (High) benchmark.',
+      g2Title: 'Chart 2: Likert Scale Percentage Distribution (1 – 5)',
+      g2Desc: 'Percentage distribution of responses from Strongly Disagree (1) to Strongly Agree (5) for each item.',
+      g3Title: 'Chart 3: Average Mean Score by 3 Core Dimensions',
+      g3Desc: 'Performance comparison across Usability & UI, Content & Learning Quality, and Effectiveness & Satisfaction.',
+      g4Title: 'Chart 4: Respondent Profile & Overall Scale Distribution',
+      g4Desc: 'Breakdown of respondent categories and overall distribution across all Likert scale ratings (S1–S9).',
+      tblTitle: 'Complete Descriptive Statistics Table (S1 – S9)',
+      tblDesc: 'Frequency (<em>f</em>), mean score, standard deviation (SD), positive agreement percentage, and interpretation level per item.',
+      footnote: '<strong>Mean Score Interpretation Scale:</strong> 4.21 &ndash; 5.00 = Very High &nbsp;|&nbsp; 3.41 &ndash; 4.20 = High &nbsp;|&nbsp; 2.61 &ndash; 3.40 = Moderate &nbsp;|&nbsp; 1.81 &ndash; 2.60 = Low &nbsp;|&nbsp; 1.00 &ndash; 1.80 = Very Low.',
+      narrTitle: 'Comprehensive Automated Findings Analysis',
+      narrDesc: 'Detailed analytical summary generated dynamically from real-time survey responses &mdash; ready for evaluation reports and innovation papers.',
+      fbTitle: 'Respondent Feedback & Suggestions (Question 10)',
+      fbDesc: 'Complete list of open-ended comments and improvement suggestions submitted by respondents.',
+      fbSearchPlaceholder: 'Search comments or names...',
+      fbAllCat: 'All Categories',
+      footerLeft: 'Platform User Satisfaction Analytics Report • Politeknik METrO Tasek Gelugor',
+      footerRight: 'Automatically generated via Admin Dashboard (Admin Login)',
+      scaleShort: ['SD', 'D', 'N', 'A', 'SA'],
+      scaleFull: ['Strongly Disagree (1)', 'Disagree (2)', 'Neutral (3)', 'Agree (4)', 'Strongly Agree (5)'],
+      theadCols: ['Code', 'Survey Item Statement', 'SD (1)', 'D (2)', 'N (3)', 'A (4)', 'SA (5)', 'Mean', 'SD', '% Positive', 'Level'],
+      totalRowLabel: 'OVERALL AVERAGE / TOTAL (9 LIKERT SCALE ITEMS)',
+      donutCatTitle: 'Respondent Category',
+      donutCatCenter: 'Learners',
+      donutScaleTitle: 'Overall Rating Distribution',
+      donutScaleCenter: 'Positive (4-5)',
+      dimPrefix: 'Dimension',
+      levelPrefix: 'Level:',
+      posLabel: 'Positive Satisfaction',
+      meanLabel: 'Mean',
+      posShort: 'Positive',
+      distLabel: 'Counts',
+      anonLabel: 'Anonymous Respondent',
+      delLabel: 'Delete',
+      noFeedback: 'No open-ended feedback matches your current filter.',
+      wordTitle: 'User Satisfaction Analytics Report - Basic First Aid Learning Platform',
+      wordFileName: 'Survey_Analytics_Report_First_Aid_Portal_EN.doc',
+      wordH1: 'USER SATISFACTION SURVEY ANALYTICS REPORT',
+      wordSec1: '1. Key Performance Indicators (KPI) Summary',
+      wordSec2: '2. Analysis by 3 Core Dimensions',
+      wordSec3: '3. Complete Descriptive Statistics Table (S1 – S9)',
+      wordSec4: '4. Comprehensive Automated Findings Analysis',
+      wordSec5: '5. Respondent Open-Ended Feedback & Suggestions (Question 10)',
+      wordDimCol: 'Construct Dimension',
+      wordFbCols: ['No.', 'Respondent', 'Mean', 'Feedback / Suggestion (S10)', 'Date'],
+      noDataPrint: 'No survey response data is available to print yet.',
+      noDataWord: 'No survey response data is available to download yet.'
+    }
+  };
+
+  function tCat(cat) {
+    if (currentSurveyLang === 'en') return SURVEY_EN_META.categories[cat] || cat || '-';
+    return cat || '-';
+  }
+
+  function tGender(g) {
+    if (currentSurveyLang === 'en') return SURVEY_EN_META.genders[g] || g || '-';
+    return g || '-';
+  }
+
+  function tDimName(dim) {
+    if (currentSurveyLang === 'en') return SURVEY_EN_META.dimensions[dim.id] || dim.name;
+    return dim.name;
+  }
+
+  function tItem(item) {
+    if (currentSurveyLang === 'en' && SURVEY_EN_META.items[item.code]) {
+      return {
+        ...item,
+        shortLabel: SURVEY_EN_META.items[item.code].shortLabel,
+        text: SURVEY_EN_META.items[item.code].text
+      };
+    }
+    return item;
+  }
+
   let surveyPollTimer = null;
   let surveyResponsesCache = [];
   let selectedSurveyQCode = null;
@@ -1485,11 +1665,12 @@
   }
 
   function interpretMeanScore(mean) {
-    if (mean >= 4.21) return { label: 'Sangat Tinggi', cls: 'lv-high' };
-    if (mean >= 3.41) return { label: 'Tinggi', cls: 'lv-high' };
-    if (mean >= 2.61) return { label: 'Sederhana', cls: 'lv-mid' };
-    if (mean >= 1.81) return { label: 'Rendah', cls: 'lv-low' };
-    return { label: 'Sangat Rendah', cls: 'lv-low' };
+    const isEn = currentSurveyLang === 'en';
+    if (mean >= 4.21) return { label: isEn ? 'Very High' : 'Sangat Tinggi', cls: 'lv-high' };
+    if (mean >= 3.41) return { label: isEn ? 'High' : 'Tinggi', cls: 'lv-high' };
+    if (mean >= 2.61) return { label: isEn ? 'Moderate' : 'Sederhana', cls: 'lv-mid' };
+    if (mean >= 1.81) return { label: isEn ? 'Low' : 'Rendah', cls: 'lv-low' };
+    return { label: isEn ? 'Very Low' : 'Sangat Rendah', cls: 'lv-low' };
   }
 
   function escapeHtml(str) {
@@ -1503,7 +1684,8 @@
   function computeSurveyStats(responses) {
     const cfg = getSurveyConfig();
     const n = responses.length;
-    const items = cfg.likertQuestions.map((q) => {
+    const items = cfg.likertQuestions.map((rawQ) => {
+      const q = tItem(rawQ);
       const counts = [0, 0, 0, 0, 0];
       const vals = [];
       responses.forEach((r) => {
@@ -1550,6 +1732,7 @@
       const dPos = dimItems.length ? dimItems.reduce((a, it) => a + it.posPct, 0) / dimItems.length : 0;
       return {
         ...d,
+        name: tDimName(d),
         mean: dMean,
         sd: dSd,
         posPct: dPos,
@@ -1615,19 +1798,118 @@
     if (!el) return;
     const item = stats.items.find((it) => it.code === code) || stats.highestItem;
     if (!item) return;
+    const ui = SURVEY_UI_COPY[currentSurveyLang];
     selectedSurveyQCode = item.code;
     document.querySelectorAll('.srv-bar-row').forEach((row) => {
       row.classList.toggle('selected', row.dataset.qcode === item.code);
     });
+    const distStr = ui.scaleShort.map((s, idx) => `${s}:${item.counts[idx]}`).join(', ');
     el.innerHTML = `
       <strong>${item.code} (${escapeHtml(item.shortLabel)}):</strong> ${escapeHtml(item.text)}<br />
-      <span>Min: <strong>${item.mean.toFixed(2)}/5.00</strong> (${item.interp.label}) &bull; SD: <strong>${item.sd.toFixed(2)}</strong> &bull; Positif: <strong>${item.posPct.toFixed(1)}%</strong> &bull; Agihan [STS:${item.counts[0]}, TS:${item.counts[1]}, KS:${item.counts[2]}, S:${item.counts[3]}, SS:${item.counts[4]}]</span>
+      <span>${ui.meanLabel}: <strong>${item.mean.toFixed(2)}/5.00</strong> (${item.interp.label}) &bull; SD: <strong>${item.sd.toFixed(2)}</strong> &bull; ${ui.posShort}: <strong>${item.posPct.toFixed(1)}%</strong> &bull; ${ui.distLabel} [${distStr}]</span>
     `;
   }
+
+  function applySurveyReportLanguageUI() {
+    const ui = SURVEY_UI_COPY[currentSurveyLang];
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    const setHtml = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = val;
+    };
+
+    setText('srv-rep-ribbon', ui.ribbon);
+    setText('srv-rep-title', ui.title);
+    setText('srv-kpi-n-label', ui.kpiN);
+    setText('srv-kpi-mean-label', ui.kpiMean);
+    setText('srv-kpi-pos-label', ui.kpiPos);
+    setText('srv-kpi-sd-label', ui.kpiSd);
+    setText('srv-g1-title', ui.g1Title);
+    setText('srv-g1-desc', ui.g1Desc);
+    setText('srv-g2-title', ui.g2Title);
+    setText('srv-g2-desc', ui.g2Desc);
+    setText('srv-g3-title', ui.g3Title);
+    setText('srv-g3-desc', ui.g3Desc);
+    setText('srv-g4-title', ui.g4Title);
+    setText('srv-g4-desc', ui.g4Desc);
+    setText('srv-tbl-title', ui.tblTitle);
+    setHtml('srv-tbl-desc', ui.tblDesc);
+    setHtml('srv-scale-footnote', ui.footnote);
+    setText('srv-narr-title', ui.narrTitle);
+    setHtml('srv-narr-desc', ui.narrDesc);
+    setText('srv-fb-title', ui.fbTitle);
+    setText('srv-fb-desc', ui.fbDesc);
+    setText('srv-footer-left', ui.footerLeft);
+    setText('srv-footer-right', ui.footerRight);
+
+    const legendEl = document.getElementById('srv-stacked-legend');
+    if (legendEl) {
+      const colors = ['#dc2626', '#f97316', '#eab308', '#22c55e', '#15803d'];
+      legendEl.innerHTML = ui.scaleShort
+        .map((s, idx) => `<span><i style="background:${colors[idx]};"></i> ${idx + 1}: ${s}</span>`)
+        .join('');
+    }
+
+    const theadEl = document.getElementById('srv-stats-thead');
+    if (theadEl) {
+      const cols = ui.theadCols;
+      theadEl.innerHTML = `
+        <tr>
+          <th style="width:6%;">${cols[0]}</th>
+          <th>${cols[1]}</th>
+          <th class="num-col">${cols[2]}</th>
+          <th class="num-col">${cols[3]}</th>
+          <th class="num-col">${cols[4]}</th>
+          <th class="num-col">${cols[5]}</th>
+          <th class="num-col">${cols[6]}</th>
+          <th class="num-col">${cols[7]}</th>
+          <th class="num-col">${cols[8]}</th>
+          <th class="num-col">${cols[9]}</th>
+          <th>${cols[10]}</th>
+        </tr>`;
+    }
+
+    const searchEl = document.getElementById('srv-feedback-search');
+    if (searchEl) searchEl.placeholder = ui.fbSearchPlaceholder;
+
+    const catSel = document.getElementById('srv-feedback-cat');
+    if (catSel && catSel.options.length >= 4) {
+      catSel.options[0].textContent = ui.fbAllCat;
+      catSel.options[1].textContent = tCat('Pelajar');
+      catSel.options[2].textContent = tCat('Pensyarah / Staf');
+      catSel.options[3].textContent = tCat('Masyarakat Awam / Luar');
+    }
+
+    document.querySelectorAll('.btn-print-survey-action').forEach((btn) => {
+      btn.textContent = ui.printBtn;
+    });
+    document.querySelectorAll('.btn-download-survey-doc').forEach((btn) => {
+      btn.textContent = btn.closest('.srv-share-card') ? ui.wordBtnShort : ui.wordBtn;
+    });
+    document.querySelectorAll('[data-survey-lang]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.surveyLang === currentSurveyLang);
+    });
+  }
+
+  function setSurveyLanguage(lang) {
+    currentSurveyLang = lang === 'en' ? 'en' : 'ms';
+    applySurveyReportLanguageUI();
+    renderSurveyAnalytics(surveyResponsesCache);
+  }
+
+  document.querySelectorAll('[data-survey-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setSurveyLanguage(btn.dataset.surveyLang);
+    });
+  });
 
   function renderSurveyFeedbackList() {
     const listEl = document.getElementById('srv-feedback-list');
     if (!listEl) return;
+    const ui = SURVEY_UI_COPY[currentSurveyLang];
     const catFilter = (document.getElementById('srv-feedback-cat')?.value || '').trim();
     const q = (document.getElementById('srv-feedback-search')?.value || '').trim().toLowerCase();
 
@@ -1642,35 +1924,41 @@
     });
 
     if (filtered.length === 0) {
-      listEl.innerHTML = `<p style="text-align:center;color:#6b7280;padding:18px;margin:0;">Tiada dapatan pandangan sepadan dengan tapisan carian.</p>`;
+      listEl.innerHTML = `<p style="text-align:center;color:#6b7280;padding:18px;margin:0;">${ui.noFeedback}</p>`;
       return;
     }
 
     listEl.innerHTML = filtered
-      .map(
-        (r, idx) => `
+      .map((r, idx) => {
+        const displayName =
+          !r.name || r.name === 'Responden Tanpa Nama' ? ui.anonLabel : r.name;
+        return `
         <div class="srv-feedback-item">
           <div class="srv-fb-top">
             <div class="srv-fb-meta">
               <span class="q-code" style="background:#b81422;color:#fff;padding:2px 8px;border-radius:5px;font-family:Oswald,sans-serif;font-size:0.76rem;">#${idx + 1}</span>
-              <strong>${escapeHtml(r.name || 'Responden Tanpa Nama')}</strong>
-              <span class="mini-tag">${escapeHtml(r.category || '-')}</span>
-              <span class="mini-tag">${escapeHtml(r.gender || '-')}</span>
-              <span class="cert-status-ok">Min: ${Number(r.meanScore || 0).toFixed(2)} / 5.00</span>
+              <strong>${escapeHtml(displayName)}</strong>
+              <span class="mini-tag">${escapeHtml(tCat(r.category))}</span>
+              <span class="mini-tag">${escapeHtml(tGender(r.gender))}</span>
+              <span class="cert-status-ok">${ui.meanLabel}: ${Number(r.meanScore || 0).toFixed(2)} / 5.00</span>
             </div>
             <div class="srv-fb-meta">
               <span style="color:#6b7280;font-size:0.76rem;">${escapeHtml(r.submittedAt || '-')}</span>
-              <button type="button" class="btn-ghost-sm no-print btn-del-survey" data-fkey="${escapeHtml(r.firebaseKey || '')}" data-sid="${escapeHtml(r.id || '')}">Padam</button>
+              <button type="button" class="btn-ghost-sm no-print btn-del-survey" data-fkey="${escapeHtml(r.firebaseKey || '')}" data-sid="${escapeHtml(r.id || '')}">${ui.delLabel}</button>
             </div>
           </div>
           <p class="srv-fb-text">"${escapeHtml(r.feedback || '-')}"</p>
-        </div>`
-      )
+        </div>`;
+      })
       .join('');
 
     listEl.querySelectorAll('.btn-del-survey').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!window.confirm('Padam rekod maklum balas soal selidik ini?')) return;
+        const confirmMsg =
+          currentSurveyLang === 'en'
+            ? 'Delete this survey response record?'
+            : 'Padam rekod maklum balas soal selidik ini?';
+        if (!window.confirm(confirmMsg)) return;
         const fkey = btn.dataset.fkey;
         const sid = btn.dataset.sid;
         if (fkey) await cloudDeleteSurveyResponse(fkey);
@@ -1690,7 +1978,11 @@
     const metaEl = document.getElementById('survey-report-meta');
     if (!emptyEl || !bodyEl) return;
 
-    const nowStr = new Date().toLocaleString('ms-MY', {
+    applySurveyReportLanguageUI();
+    const ui = SURVEY_UI_COPY[currentSurveyLang];
+    const isEn = currentSurveyLang === 'en';
+
+    const nowStr = new Date().toLocaleString(isEn ? 'en-GB' : 'ms-MY', {
       day: '2-digit',
       month: 'long',
       year: 'numeric',
@@ -1698,7 +1990,9 @@
       minute: '2-digit'
     });
     if (metaEl) {
-      metaEl.textContent = `Politeknik METrO Tasek Gelugor • Jumlah Responden: ${responses.length} • Dijana pada ${nowStr}`;
+      metaEl.textContent = isEn
+        ? `Politeknik METrO Tasek Gelugor • Total Respondents: ${responses.length} • Generated on ${nowStr}`
+        : `Politeknik METrO Tasek Gelugor • Jumlah Responden: ${responses.length} • Dijana pada ${nowStr}`;
     }
 
     if (responses.length === 0) {
@@ -1715,25 +2009,33 @@
     // 1. KPI Cards
     document.getElementById('srv-kpi-n').textContent = stats.n;
     const catSummary = Object.entries(stats.categories)
-      .map(([k, v]) => `${k}: ${v}`)
+      .map(([k, v]) => `${tCat(k)}: ${v}`)
       .join(' • ');
     document.getElementById('srv-kpi-n-sub').textContent = catSummary || '-';
 
     document.getElementById('srv-kpi-mean').textContent = `${stats.overallMean.toFixed(2)} / 5.00`;
     const lvlEl = document.getElementById('srv-kpi-level');
-    lvlEl.textContent = `Tahap ${stats.overallInterp.label}`;
+    lvlEl.textContent = isEn ? `${stats.overallInterp.label} Level` : `Tahap ${stats.overallInterp.label}`;
     lvlEl.className = `srv-level-pill ${stats.overallInterp.cls}`;
 
     document.getElementById('srv-kpi-pos').textContent = `${stats.overallPosPct.toFixed(1)}%`;
-    document.getElementById('srv-kpi-pos-sub').textContent = `${stats.overallLikertCounts[3] + stats.overallLikertCounts[4]} daripada ${stats.totalRatings} penilaian (Skor 4 & 5)`;
+    const posTotal = stats.overallLikertCounts[3] + stats.overallLikertCounts[4];
+    document.getElementById('srv-kpi-pos-sub').textContent = isEn
+      ? `${posTotal} of ${stats.totalRatings} ratings (Scores 4 & 5)`
+      : `${posTotal} daripada ${stats.totalRatings} penilaian (Skor 4 & 5)`;
 
     document.getElementById('srv-kpi-sd').textContent = stats.overallSd.toFixed(2);
-    document.getElementById('srv-kpi-sd-sub').textContent =
-      stats.overallSd <= 0.7
-        ? 'Konsensus tinggi & sangat konsisten'
+    document.getElementById('srv-kpi-sd-sub').textContent = isEn
+      ? stats.overallSd <= 0.7
+        ? 'High consensus & strong consistency'
         : stats.overallSd <= 1.0
-        ? 'Konsensus sederhana baik'
-        : 'Taburan pandangan pelbagai';
+        ? 'Moderately consistent agreement'
+        : 'Diverse respondent viewpoints'
+      : stats.overallSd <= 0.7
+      ? 'Konsensus tinggi & sangat konsisten'
+      : stats.overallSd <= 1.0
+      ? 'Konsensus sederhana baik'
+      : 'Taburan pandangan pelbagai';
 
     // 2. Graf 1: Horizontal Mean Bars
     const meansContainer = document.getElementById('srv-chart-means');
@@ -1745,7 +2047,7 @@
           <div class="srv-bar-row" data-qcode="${it.code}" title="${escapeHtml(it.text)}">
             <span class="srv-bar-label"><strong>${it.code}</strong> ${escapeHtml(it.shortLabel)}</span>
             <div class="srv-bar-track">
-              <div class="srv-bar-benchmark" title="Penanda aras 4.00"></div>
+              <div class="srv-bar-benchmark" title="${isEn ? 'Benchmark 4.00' : 'Penanda aras 4.00'}"></div>
               <div class="srv-bar-fill ${fillClass}" style="width:${pctWidth.toFixed(1)}%"></div>
             </div>
             <span class="srv-bar-val">${it.mean.toFixed(2)} (${it.posPct.toFixed(0)}%)</span>
@@ -1761,7 +2063,7 @@
 
     // 3. Graf 2: Stacked 100% Likert Distribution
     const segColors = ['#dc2626', '#f97316', '#eab308', '#22c55e', '#15803d'];
-    const segNames = ['Sangat Tidak Setuju (1)', 'Tidak Setuju (2)', 'Kurang Setuju (3)', 'Setuju (4)', 'Sangat Setuju (5)'];
+    const segNames = ui.scaleFull;
     document.getElementById('srv-chart-stacked').innerHTML = stats.items
       .map((it) => {
         const segs = it.counts
@@ -1788,15 +2090,15 @@
         return `
           <div class="srv-dim-card">
             <div class="srv-dim-top">
-              <strong>Dimensi ${d.id}: ${escapeHtml(d.name)} (${d.codes})</strong>
+              <strong>${ui.dimPrefix} ${d.id}: ${escapeHtml(d.name)} (${d.codes})</strong>
               <span class="srv-dim-score">${d.mean.toFixed(2)} / 5.00</span>
             </div>
             <div class="srv-dim-bar-track">
               <div class="srv-dim-bar-fill" style="width:${pctW.toFixed(1)}%"></div>
             </div>
             <div class="srv-dim-meta">
-              <span>Tahap: <strong>${d.interp.label}</strong> &bull; SD: ${d.sd.toFixed(2)}</span>
-              <span>Kepuasan Positif: <strong>${d.posPct.toFixed(1)}%</strong></span>
+              <span>${ui.levelPrefix} <strong>${d.interp.label}</strong> &bull; SD: ${d.sd.toFixed(2)}</span>
+              <span>${ui.posLabel}: <strong>${d.posPct.toFixed(1)}%</strong></span>
             </div>
           </div>`;
       })
@@ -1805,20 +2107,20 @@
     // 5. Graf 4: Dual Donuts (Categories + Overall Likert)
     const catPalette = ['#b81422', '#1e2024', '#0284c7', '#157347'];
     const catSegments = Object.entries(stats.categories).map(([label, value], i) => ({
-      label,
+      label: tCat(label),
       value,
       color: catPalette[i % catPalette.length]
     }));
-    const likertSegments = getSurveyConfig().likertScale.map((s, i) => ({
-      label: `${s.value} - ${s.short}`,
+    const likertSegments = ui.scaleShort.map((shortLbl, i) => ({
+      label: `${i + 1} - ${shortLbl}`,
       value: stats.overallLikertCounts[i],
       color: segColors[i]
     }));
 
     document.getElementById('srv-chart-donuts').innerHTML = `
       <div class="srv-donut-box">
-        <span class="srv-donut-title">Kategori Responden</span>
-        ${buildDonutSvg(catSegments, String(stats.n), 'Responden')}
+        <span class="srv-donut-title">${ui.donutCatTitle}</span>
+        ${buildDonutSvg(catSegments, String(stats.n), ui.donutCatCenter)}
         <div class="srv-donut-legend">
           ${catSegments
             .map(
@@ -1832,8 +2134,8 @@
         </div>
       </div>
       <div class="srv-donut-box">
-        <span class="srv-donut-title">Agihan Keseluruhan Skala</span>
-        ${buildDonutSvg(likertSegments, `${stats.overallPosPct.toFixed(0)}%`, 'Positif (4-5)')}
+        <span class="srv-donut-title">${ui.donutScaleTitle}</span>
+        ${buildDonutSvg(likertSegments, `${stats.overallPosPct.toFixed(0)}%`, ui.donutScaleCenter)}
         <div class="srv-donut-legend">
           ${likertSegments
             .map(
@@ -1870,7 +2172,7 @@
 
     const totalRowHtml = `
       <tr class="inno-total-row">
-        <td colspan="2"><strong>PURATA / JUMLAH KESELURUHAN (9 ITEM SKALA LIKERT)</strong></td>
+        <td colspan="2"><strong>${ui.totalRowLabel}</strong></td>
         <td class="num-col"><strong>${stats.overallLikertCounts[0]}</strong></td>
         <td class="num-col"><strong>${stats.overallLikertCounts[1]}</strong></td>
         <td class="num-col"><strong>${stats.overallLikertCounts[2]}</strong></td>
@@ -1883,56 +2185,104 @@
       </tr>`;
     tbody.innerHTML = rowsHtml + totalRowHtml;
 
-    // 7. Automated Comprehensive Narrative Analysis
+    // 7. Automated Comprehensive Narrative Analysis (Bilingual BM / EN)
     const sortedDims = [...stats.dimensions].sort((a, b) => b.mean - a.mean);
     const bestDim = sortedDims[0];
-    const genderText = Object.entries(stats.genders)
-      .map(([g, c]) => `${g} seramai ${c} orang (${((c / stats.n) * 100).toFixed(1)}%)`)
-      .join(' dan ');
-    const catText = Object.entries(stats.categories)
-      .map(([k, c]) => `${k} seramai ${c} orang (${((c / stats.n) * 100).toFixed(1)}%)`)
-      .join(', ');
-    const consistencyDesc =
-      stats.overallSd <= 0.7
-        ? 'menunjukkan tahap konsensus yang tinggi serta persepsi yang sangat seragam dalam kalangan responden'
-        : stats.overallSd <= 1.0
-        ? 'menunjukkan taburan maklum balas yang konsisten dan seimbang'
-        : 'menunjukkan kepelbagaian pandangan responden yang wajar diberi perhatian lanjut';
     const hi = stats.highestItem;
     const lo = stats.lowestItem;
     const feedbackCount = responses.filter((r) => (r.feedback || '').trim().length > 0).length;
 
-    document.getElementById('srv-narrative-container').innerHTML = `
-      <div class="srv-narr-block">
-        <h4>1. Ringkasan Profil Responden</h4>
-        <p>Sehingga laporan ini dijana secara masa nyata, seramai <strong>${stats.n} orang responden</strong> telah melengkapkan soal selidik kepuasan penggunaan Platform Pembelajaran Asas Pertolongan Cemas. Dari segi kategori pengguna, pecahan terdiri daripada ${catText}. Berdasarkan jantina pula, penyertaan merangkumi ${genderText}.</p>
-      </div>
-      <div class="srv-narr-block">
-        <h4>2. Analisis Tahap Kepuasan Keseluruhan</h4>
-        <p>Secara keseluruhannya, platform ini mencatat skor min keseluruhan sebanyak <strong>${stats.overallMean.toFixed(2)} daripada 5.00</strong> yang berada pada tahap <strong>${stats.overallInterp.label}</strong>, dengan kadar persetujuan positif (skala Setuju dan Sangat Setuju) mencecah <strong>${stats.overallPosPct.toFixed(1)}%</strong>. Nilai sisihan piawai purata (SD) sebanyak <strong>${stats.overallSd.toFixed(2)}</strong> ${consistencyDesc}.</p>
-      </div>
-      <div class="srv-narr-block">
-        <h4>3. Analisis Mengikut 3 Dimensi Konstruk Utama</h4>
-        <p>${stats.dimensions
-          .map(
-            (d) =>
-              `<strong>Dimensi ${d.id} (${d.name})</strong> merekodkan skor min <strong>${d.mean.toFixed(2)}</strong> (SD = ${d.sd.toFixed(2)}, ${d.posPct.toFixed(1)}% positif, tahap ${d.interp.label})`
-          )
-          .join('; ')}. Dimensi yang memperoleh penilaian tertinggi ialah <strong>Dimensi ${bestDim.id}: ${bestDim.name}</strong> dengan min <strong>${bestDim.mean.toFixed(2)}</strong>, sekali gus membuktikan kekuatan utama inovasi portal ini.</p>
-      </div>
-      <div class="srv-narr-block">
-        <h4>4. Kekuatan Utama &amp; Ruang Penambahbaikan</h4>
-        <p>Item dengan pencapaian tertinggi ialah <strong>${hi.code} (${hi.shortLabel})</strong> — <em>"${escapeHtml(hi.text)}"</em> — dengan skor min <strong>${hi.mean.toFixed(2)}</strong> (SD = ${hi.sd.toFixed(2)}, ${hi.posPct.toFixed(1)}% positif). Sementara itu, item dengan skor paling rendah secara relatif ialah <strong>${lo.code} (${lo.shortLabel})</strong> dengan skor min <strong>${lo.mean.toFixed(2)}</strong> (${lo.posPct.toFixed(1)}% positif, tahap ${lo.interp.label}). ${
-          lo.mean >= 4.0
-            ? 'Walaupun berada pada kedudukan relatif terendah, skor melebihi 4.00 membuktikan semua aspek portal masih berada pada tahap kepuasan yang tinggi dan cemerlang.'
-            : 'Aspek ini dicadangkan untuk diberi keutamaan dalam kitaran penambahbaikan versi portal yang seterusnya.'
-        }</p>
-      </div>
-      <div class="srv-narr-block">
-        <h4>5. Rumusan Dapatan Pandangan Terbuka (Soalan 10)</h4>
-        <p>Sebanyak <strong>${feedbackCount} ulasan dan cadangan terbuka</strong> telah direkodkan oleh responden melalui Soalan 10. Maklum balas kualitatif ini boleh disemak secara terperinci pada senarai dapatan di bawah untuk menyokong penambahbaikan berterusan kandungan modul, antaramuka, dan proses pensijilan portal.</p>
-      </div>
-    `;
+    if (isEn) {
+      const genderTextEn = Object.entries(stats.genders)
+        .map(([g, c]) => `${tGender(g)} (${c} respondents, ${((c / stats.n) * 100).toFixed(1)}%)`)
+        .join(' and ');
+      const catTextEn = Object.entries(stats.categories)
+        .map(([k, c]) => `${tCat(k)} (${c} respondents, ${((c / stats.n) * 100).toFixed(1)}%)`)
+        .join(', ');
+      const consistencyEn =
+        stats.overallSd <= 0.7
+          ? 'indicating a high level of consensus and strong consistency among respondents'
+          : stats.overallSd <= 1.0
+          ? 'indicating a balanced and reasonably consistent response distribution'
+          : 'indicating varied respondent perspectives that warrant further review';
+
+      document.getElementById('srv-narrative-container').innerHTML = `
+        <div class="srv-narr-block">
+          <h4>1. Respondent Profile Summary</h4>
+          <p>As of this real-time report, a total of <strong>${stats.n} respondent(s)</strong> have completed the Basic First Aid Learning Platform user satisfaction survey. By user category, participation comprises ${catTextEn}. By gender, respondents include ${genderTextEn}.</p>
+        </div>
+        <div class="srv-narr-block">
+          <h4>2. Overall Satisfaction Level Analysis</h4>
+          <p>Overall, the platform achieved an aggregate mean score of <strong>${stats.overallMean.toFixed(2)} out of 5.00</strong>, classified at the <strong>${stats.overallInterp.label}</strong> level, with positive agreement (Agree and Strongly Agree) reaching <strong>${stats.overallPosPct.toFixed(1)}%</strong>. The average standard deviation (SD) of <strong>${stats.overallSd.toFixed(2)}</strong> reflects ${consistencyEn}.</p>
+        </div>
+        <div class="srv-narr-block">
+          <h4>3. Analysis Across the 3 Core Dimensions</h4>
+          <p>${stats.dimensions
+            .map(
+              (d) =>
+                `<strong>Dimension ${d.id} (${d.name})</strong> recorded a mean score of <strong>${d.mean.toFixed(2)}</strong> (SD = ${d.sd.toFixed(2)}, ${d.posPct.toFixed(1)}% positive, ${d.interp.label} level)`
+            )
+            .join('; ')}. The highest-rated construct is <strong>Dimension ${bestDim.id}: ${bestDim.name}</strong> with a mean of <strong>${bestDim.mean.toFixed(2)}</strong>, demonstrating the core strength of this portal innovation.</p>
+        </div>
+        <div class="srv-narr-block">
+          <h4>4. Key Strengths &amp; Areas for Improvement</h4>
+          <p>The highest-performing item is <strong>${hi.code} (${hi.shortLabel})</strong> — <em>"${escapeHtml(hi.text)}"</em> — with a mean score of <strong>${hi.mean.toFixed(2)}</strong> (SD = ${hi.sd.toFixed(2)}, ${hi.posPct.toFixed(1)}% positive). Meanwhile, the relatively lowest-scoring item is <strong>${lo.code} (${lo.shortLabel})</strong> with a mean score of <strong>${lo.mean.toFixed(2)}</strong> (${lo.posPct.toFixed(1)}% positive, ${lo.interp.label} level). ${
+            lo.mean >= 4.0
+              ? 'Even as the lowest relative item, scoring above 4.00 confirms that every dimension of the portal maintains an excellent standard of user satisfaction.'
+              : 'This aspect is recommended as a priority focus in the next portal enhancement cycle.'
+          }</p>
+        </div>
+        <div class="srv-narr-block">
+          <h4>5. Qualitative Open-Ended Feedback Summary (Question 10)</h4>
+          <p>A total of <strong>${feedbackCount} open-ended comments and suggestions</strong> were submitted via Question 10. These qualitative insights are listed in full below to guide continuous improvements to learning modules, interface usability, and automated certification workflows.</p>
+        </div>
+      `;
+    } else {
+      const genderText = Object.entries(stats.genders)
+        .map(([g, c]) => `${g} seramai ${c} orang (${((c / stats.n) * 100).toFixed(1)}%)`)
+        .join(' dan ');
+      const catText = Object.entries(stats.categories)
+        .map(([k, c]) => `${k} seramai ${c} orang (${((c / stats.n) * 100).toFixed(1)}%)`)
+        .join(', ');
+      const consistencyDesc =
+        stats.overallSd <= 0.7
+          ? 'menunjukkan tahap konsensus yang tinggi serta persepsi yang sangat seragam dalam kalangan responden'
+          : stats.overallSd <= 1.0
+          ? 'menunjukkan taburan maklum balas yang konsisten dan seimbang'
+          : 'menunjukkan kepelbagaian pandangan responden yang wajar diberi perhatian lanjut';
+
+      document.getElementById('srv-narrative-container').innerHTML = `
+        <div class="srv-narr-block">
+          <h4>1. Ringkasan Profil Responden</h4>
+          <p>Sehingga laporan ini dijana secara masa nyata, seramai <strong>${stats.n} orang responden</strong> telah melengkapkan soal selidik kepuasan penggunaan Platform Pembelajaran Asas Pertolongan Cemas. Dari segi kategori pengguna, pecahan terdiri daripada ${catText}. Berdasarkan jantina pula, penyertaan merangkumi ${genderText}.</p>
+        </div>
+        <div class="srv-narr-block">
+          <h4>2. Analisis Tahap Kepuasan Keseluruhan</h4>
+          <p>Secara keseluruhannya, platform ini mencatat skor min keseluruhan sebanyak <strong>${stats.overallMean.toFixed(2)} daripada 5.00</strong> yang berada pada tahap <strong>${stats.overallInterp.label}</strong>, dengan kadar persetujuan positif (skala Setuju dan Sangat Setuju) mencecah <strong>${stats.overallPosPct.toFixed(1)}%</strong>. Nilai sisihan piawai purata (SD) sebanyak <strong>${stats.overallSd.toFixed(2)}</strong> ${consistencyDesc}.</p>
+        </div>
+        <div class="srv-narr-block">
+          <h4>3. Analisis Mengikut 3 Dimensi Konstruk Utama</h4>
+          <p>${stats.dimensions
+            .map(
+              (d) =>
+                `<strong>Dimensi ${d.id} (${d.name})</strong> merekodkan skor min <strong>${d.mean.toFixed(2)}</strong> (SD = ${d.sd.toFixed(2)}, ${d.posPct.toFixed(1)}% positif, tahap ${d.interp.label})`
+            )
+            .join('; ')}. Dimensi yang memperoleh penilaian tertinggi ialah <strong>Dimensi ${bestDim.id}: ${bestDim.name}</strong> dengan min <strong>${bestDim.mean.toFixed(2)}</strong>, sekali gus membuktikan kekuatan utama inovasi portal ini.</p>
+        </div>
+        <div class="srv-narr-block">
+          <h4>4. Kekuatan Utama &amp; Ruang Penambahbaikan</h4>
+          <p>Item dengan pencapaian tertinggi ialah <strong>${hi.code} (${hi.shortLabel})</strong> — <em>"${escapeHtml(hi.text)}"</em> — dengan skor min <strong>${hi.mean.toFixed(2)}</strong> (SD = ${hi.sd.toFixed(2)}, ${hi.posPct.toFixed(1)}% positif). Sementara itu, item dengan skor paling rendah secara relatif ialah <strong>${lo.code} (${lo.shortLabel})</strong> dengan skor min <strong>${lo.mean.toFixed(2)}</strong> (${lo.posPct.toFixed(1)}% positif, tahap ${lo.interp.label}). ${
+            lo.mean >= 4.0
+              ? 'Walaupun berada pada kedudukan relatif terendah, skor melebihi 4.00 membuktikan semua aspek portal masih berada pada tahap kepuasan yang tinggi dan cemerlang.'
+              : 'Aspek ini dicadangkan untuk diberi keutamaan dalam kitaran penambahbaikan versi portal yang seterusnya.'
+          }</p>
+        </div>
+        <div class="srv-narr-block">
+          <h4>5. Rumusan Dapatan Pandangan Terbuka (Soalan 10)</h4>
+          <p>Sebanyak <strong>${feedbackCount} ulasan dan cadangan terbuka</strong> telah direkodkan oleh responden melalui Soalan 10. Maklum balas kualitatif ini boleh disemak secara terperinci pada senarai dapatan di bawah untuk menyokong penambahbaikan berterusan kandungan modul, antaramuka, dan proses pensijilan portal.</p>
+        </div>
+      `;
+    }
 
     // 8. Open-ended feedback list
     renderSurveyFeedbackList();
@@ -1998,8 +2348,9 @@
   }
 
   function printSurveyReport() {
+    const ui = SURVEY_UI_COPY[currentSurveyLang];
     if (surveyResponsesCache.length === 0) {
-      window.alert('Belum ada data maklum balas soal selidik untuk dicetak.');
+      window.alert(ui.noDataPrint);
       return;
     }
     stopSurveyRealTimeSync();
@@ -2015,20 +2366,23 @@
   }
 
   function downloadSurveyWordReport() {
+    const ui = SURVEY_UI_COPY[currentSurveyLang];
     if (surveyResponsesCache.length === 0) {
-      window.alert('Belum ada data maklum balas soal selidik untuk dimuat turun.');
+      window.alert(ui.noDataWord);
       return;
     }
     const stats = computeSurveyStats(surveyResponsesCache);
     const metaText = document.getElementById('survey-report-meta')?.textContent || '';
     const statsTableRows = document.getElementById('srv-stats-tbody')?.innerHTML || '';
     const narrativeHtml = document.getElementById('srv-narrative-container')?.innerHTML || '';
+    const cols = ui.theadCols;
+    const fbCols = ui.wordFbCols;
 
     const dimRows = stats.dimensions
       .map(
         (d) => `
         <tr>
-          <td><strong>Dimensi ${d.id}: ${escapeHtml(d.name)} (${d.codes})</strong></td>
+          <td><strong>${ui.dimPrefix} ${d.id}: ${escapeHtml(d.name)} (${d.codes})</strong></td>
           <td style="text-align:center;"><strong>${d.mean.toFixed(2)} / 5.00</strong></td>
           <td style="text-align:center;">${d.sd.toFixed(2)}</td>
           <td style="text-align:center;">${d.posPct.toFixed(1)}%</td>
@@ -2038,23 +2392,24 @@
       .join('');
 
     const fbRows = surveyResponsesCache
-      .map(
-        (r, i) => `
+      .map((r, i) => {
+        const displayName = !r.name || r.name === 'Responden Tanpa Nama' ? ui.anonLabel : r.name;
+        return `
         <tr>
           <td style="text-align:center;">${i + 1}</td>
-          <td><strong>${escapeHtml(r.name || 'Responden Tanpa Nama')}</strong><br /><small>${escapeHtml(r.category || '-')} (${escapeHtml(r.gender || '-')})</small></td>
+          <td><strong>${escapeHtml(displayName)}</strong><br /><small>${escapeHtml(tCat(r.category))} (${escapeHtml(tGender(r.gender))})</small></td>
           <td style="text-align:center;">${Number(r.meanScore || 0).toFixed(2)}</td>
           <td>${escapeHtml(r.feedback || '-')}</td>
           <td>${escapeHtml(r.submittedAt || '-')}</td>
-        </tr>`
-      )
+        </tr>`;
+      })
       .join('');
 
     const docHtml = `<!DOCTYPE html>
-<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="ms">
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="${currentSurveyLang}">
 <head>
   <meta charset="UTF-8" />
-  <title>Laporan Analisis Soal Selidik - Platform Pembelajaran Asas Pertolongan Cemas</title>
+  <title>${ui.wordTitle}</title>
   <style>
     body { font-family: Calibri, Arial, sans-serif; font-size: 10.5pt; color: #1e2024; line-height: 1.5; }
     .head { text-align: center; border-bottom: 2pt solid #b81422; padding-bottom: 10pt; margin-bottom: 14pt; }
@@ -2074,66 +2429,66 @@
 <body>
   <div class="head">
     <img src="https://niagixecommerce-dotcom.github.io/portal-pertolongan-cemas/logo-pmtg.png" width="130" alt="Logo PMTG" />
-    <h1>LAPORAN ANALISIS DAPATAN SOAL SELIDIK KEPUASAN PENGGUNAAN PLATFORM</h1>
+    <h1>${ui.wordH1}</h1>
     <p style="text-align:center;color:#525760;">${escapeHtml(metaText)}</p>
   </div>
 
-  <h2>1. Ringkasan Petunjuk Prestasi Utama (KPI)</h2>
+  <h2>${ui.wordSec1}</h2>
   <table class="kpi">
     <tr>
-      <td><span>Jumlah Responden (N)</span><strong>${stats.n}</strong></td>
-      <td><span>Skor Min Keseluruhan</span><strong>${stats.overallMean.toFixed(2)} / 5.00 (${stats.overallInterp.label})</strong></td>
-      <td><span>Kepuasan Positif (Skor 4 &amp; 5)</span><strong>${stats.overallPosPct.toFixed(1)}%</strong></td>
-      <td><span>Sisihan Piawai Purata (SD)</span><strong>${stats.overallSd.toFixed(2)}</strong></td>
+      <td><span>${ui.kpiN}</span><strong>${stats.n}</strong></td>
+      <td><span>${ui.kpiMean}</span><strong>${stats.overallMean.toFixed(2)} / 5.00 (${stats.overallInterp.label})</strong></td>
+      <td><span>${ui.kpiPos}</span><strong>${stats.overallPosPct.toFixed(1)}%</strong></td>
+      <td><span>${ui.kpiSd}</span><strong>${stats.overallSd.toFixed(2)}</strong></td>
     </tr>
   </table>
 
-  <h2>2. Analisis Mengikut 3 Dimensi Konstruk</h2>
+  <h2>${ui.wordSec2}</h2>
   <table>
     <thead>
       <tr>
-        <th>Dimensi Konstruk</th>
-        <th style="text-align:center;">Skor Min</th>
-        <th style="text-align:center;">SD</th>
-        <th style="text-align:center;">% Positif</th>
-        <th style="text-align:center;">Tahap</th>
+        <th>${ui.wordDimCol}</th>
+        <th style="text-align:center;">${cols[7]}</th>
+        <th style="text-align:center;">${cols[8]}</th>
+        <th style="text-align:center;">${cols[9]}</th>
+        <th style="text-align:center;">${cols[10]}</th>
       </tr>
     </thead>
     <tbody>${dimRows}</tbody>
   </table>
 
-  <h2>3. Jadual Analisis Statistik Deskriptif Lengkap (S1 &ndash; S9)</h2>
+  <h2>${ui.wordSec3}</h2>
   <table>
     <thead>
       <tr>
-        <th>Kod</th>
-        <th>Pernyataan Item</th>
-        <th style="text-align:center;">STS (1)</th>
-        <th style="text-align:center;">TS (2)</th>
-        <th style="text-align:center;">KS (3)</th>
-        <th style="text-align:center;">S (4)</th>
-        <th style="text-align:center;">SS (5)</th>
-        <th style="text-align:center;">Min</th>
-        <th style="text-align:center;">SD</th>
-        <th style="text-align:center;">% Positif</th>
-        <th>Tahap</th>
+        <th>${cols[0]}</th>
+        <th>${cols[1]}</th>
+        <th style="text-align:center;">${cols[2]}</th>
+        <th style="text-align:center;">${cols[3]}</th>
+        <th style="text-align:center;">${cols[4]}</th>
+        <th style="text-align:center;">${cols[5]}</th>
+        <th style="text-align:center;">${cols[6]}</th>
+        <th style="text-align:center;">${cols[7]}</th>
+        <th style="text-align:center;">${cols[8]}</th>
+        <th style="text-align:center;">${cols[9]}</th>
+        <th>${cols[10]}</th>
       </tr>
     </thead>
     <tbody>${statsTableRows}</tbody>
   </table>
 
-  <h2>4. Huraian Lengkap Analisis Dapatan</h2>
+  <h2>${ui.wordSec4}</h2>
   ${narrativeHtml}
 
-  <h2>5. Senarai Dapatan Pandangan &amp; Cadangan Responden (Soalan 10)</h2>
+  <h2>${ui.wordSec5}</h2>
   <table>
     <thead>
       <tr>
-        <th style="width:6%;text-align:center;">Bil</th>
-        <th style="width:24%;">Responden</th>
-        <th style="width:10%;text-align:center;">Min</th>
-        <th>Pandangan / Cadangan (S10)</th>
-        <th style="width:16%;">Tarikh</th>
+        <th style="width:6%;text-align:center;">${fbCols[0]}</th>
+        <th style="width:24%;">${fbCols[1]}</th>
+        <th style="width:10%;text-align:center;">${fbCols[2]}</th>
+        <th>${fbCols[3]}</th>
+        <th style="width:16%;">${fbCols[4]}</th>
       </tr>
     </thead>
     <tbody>${fbRows}</tbody>
@@ -2145,7 +2500,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'Laporan_Analisis_Soal_Selidik_Pertolongan_Cemas.doc';
+    a.download = ui.wordFileName;
     a.click();
     URL.revokeObjectURL(url);
   }

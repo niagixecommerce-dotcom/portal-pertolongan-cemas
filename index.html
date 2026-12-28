@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261228c" />
+  <link rel="stylesheet" href="styles.css?v=20261228d" />
 </head>
 <body>
   <!-- SVG Reusable Definitions (Ink Splash & Brush Stroke) -->
@@ -1745,6 +1745,10 @@
                 <p>Salin pautan di bawah untuk diedarkan kepada pelajar, staf, atau peserta (WhatsApp / E-mel / QR). Setiap jawapan baharu (9 soalan skala Likert + 1 soalan dapatan pandangan) akan terus dikemas kini dan dianalisis di papan pemuka ini secara masa nyata.</p>
               </div>
               <div class="admin-toolbar">
+                <div class="inno-lang-switch" role="group" aria-label="Pilih Bahasa Laporan Soal Selidik">
+                  <button type="button" class="inno-lang-btn active" data-survey-lang="ms">Bahasa Melayu</button>
+                  <button type="button" class="inno-lang-btn" data-survey-lang="en">English</button>
+                </div>
                 <button type="button" id="btn-refresh-survey" class="btn-ghost-dark">Segar Semula</button>
                 <button type="button" id="btn-export-survey-csv" class="btn-outline">Eksport CSV</button>
                 <button type="button" class="btn-outline btn-download-survey-doc">Muat Turun Word (.doc)</button>
@@ -1775,11 +1779,15 @@
             <div class="srv-report-header">
               <img src="logo-pmtg.png" alt="Logo Politeknik METrO Tasek Gelugor" class="srv-report-logo" />
               <div class="brush-ribbon" style="margin-bottom:8px;">
-                <span>ANALISIS DAPATAN SOAL SELIDIK</span>
+                <span id="srv-rep-ribbon">ANALISIS DAPATAN SOAL SELIDIK</span>
               </div>
-              <h2>LAPORAN KEPUASAN PENGGUNAAN PLATFORM ASAS PERTOLONGAN CEMAS</h2>
+              <h2 id="srv-rep-title">LAPORAN KEPUASAN PENGGUNAAN PLATFORM ASAS PERTOLONGAN CEMAS</h2>
               <p id="survey-report-meta">Politeknik METrO Tasek Gelugor &bull; Analisis Statistik Deskriptif &amp; Dapatan Pandangan (Masa Nyata)</p>
               <div class="srv-report-actions no-print" id="srv-report-top-actions">
+                <div class="inno-lang-switch" role="group" aria-label="Pilih Bahasa Laporan">
+                  <button type="button" class="inno-lang-btn active" data-survey-lang="ms">Bahasa Melayu</button>
+                  <button type="button" class="inno-lang-btn" data-survey-lang="en">English</button>
+                </div>
                 <button type="button" class="btn-primary btn-print-survey-action">Cetak / Simpan Laporan PDF</button>
                 <button type="button" class="btn-outline btn-download-survey-doc">Muat Turun Laporan Word (.doc)</button>
               </div>
@@ -1797,22 +1805,22 @@
               <!-- 4 KPI Cards -->
               <div class="srv-kpi-grid">
                 <div class="srv-kpi-card">
-                  <span class="srv-kpi-label">Jumlah Responden (N)</span>
+                  <span class="srv-kpi-label" id="srv-kpi-n-label">Jumlah Responden (N)</span>
                   <strong class="srv-kpi-val" id="srv-kpi-n">0</strong>
                   <span class="srv-kpi-sub" id="srv-kpi-n-sub">-</span>
                 </div>
                 <div class="srv-kpi-card srv-kpi-crimson">
-                  <span class="srv-kpi-label">Skor Min Keseluruhan</span>
+                  <span class="srv-kpi-label" id="srv-kpi-mean-label">Skor Min Keseluruhan</span>
                   <strong class="srv-kpi-val" id="srv-kpi-mean">0.00 / 5.00</strong>
                   <span class="srv-level-pill" id="srv-kpi-level">-</span>
                 </div>
                 <div class="srv-kpi-card srv-kpi-green">
-                  <span class="srv-kpi-label">Kepuasan Positif (Skor 4 &amp; 5)</span>
+                  <span class="srv-kpi-label" id="srv-kpi-pos-label">Kepuasan Positif (Skor 4 &amp; 5)</span>
                   <strong class="srv-kpi-val" id="srv-kpi-pos">0%</strong>
                   <span class="srv-kpi-sub" id="srv-kpi-pos-sub">Setuju &amp; Sangat Setuju</span>
                 </div>
                 <div class="srv-kpi-card">
-                  <span class="srv-kpi-label">Sisihan Piawai Purata (SD)</span>
+                  <span class="srv-kpi-label" id="srv-kpi-sd-label">Sisihan Piawai Purata (SD)</span>
                   <strong class="srv-kpi-val" id="srv-kpi-sd">0.00</strong>
                   <span class="srv-kpi-sub" id="srv-kpi-sd-sub">-</span>
                 </div>
@@ -1822,8 +1830,8 @@
               <div class="srv-charts-grid">
                 <div class="srv-chart-card">
                   <div class="srv-chart-head">
-                    <h3>Graf 1: Skor Min Mengikut Item (S1 &ndash; S9)</h3>
-                    <p>Klik atau halakan kursor pada bar untuk melihat perincian penuh item. Garis putus menunjukkan penanda aras 4.00 (Tahap Tinggi).</p>
+                    <h3 id="srv-g1-title">Graf 1: Skor Min Mengikut Item (S1 &ndash; S9)</h3>
+                    <p id="srv-g1-desc">Klik atau halakan kursor pada bar untuk melihat perincian penuh item. Garis putus menunjukkan penanda aras 4.00 (Tahap Tinggi).</p>
                   </div>
                   <div id="srv-chart-means" class="srv-bar-chart"></div>
                   <div id="srv-mean-detail" class="srv-detail-strip">
@@ -1833,10 +1841,10 @@
 
                 <div class="srv-chart-card">
                   <div class="srv-chart-head">
-                    <h3>Graf 2: Taburan Peratusan Skala Likert (1 &ndash; 5)</h3>
-                    <p>Peratusan agihan jawapan daripada Sangat Tidak Setuju (1) hingga Sangat Setuju (5) bagi setiap soalan.</p>
+                    <h3 id="srv-g2-title">Graf 2: Taburan Peratusan Skala Likert (1 &ndash; 5)</h3>
+                    <p id="srv-g2-desc">Peratusan agihan jawapan daripada Sangat Tidak Setuju (1) hingga Sangat Setuju (5) bagi setiap soalan.</p>
                   </div>
-                  <div class="srv-stacked-legend">
+                  <div class="srv-stacked-legend" id="srv-stacked-legend">
                     <span><i style="background:#dc2626;"></i> 1: STS</span>
                     <span><i style="background:#f97316;"></i> 2: TS</span>
                     <span><i style="background:#eab308;"></i> 3: KS</span>
@@ -1851,16 +1859,16 @@
               <div class="srv-charts-grid">
                 <div class="srv-chart-card">
                   <div class="srv-chart-head">
-                    <h3>Graf 3: Purata Skor Min Mengikut 3 Dimensi Utama</h3>
-                    <p>Perbandingan prestasi mengikut konstruk Kemudahan Penggunaan, Kualiti Kandungan, dan Keberkesanan &amp; Kepuasan.</p>
+                    <h3 id="srv-g3-title">Graf 3: Purata Skor Min Mengikut 3 Dimensi Utama</h3>
+                    <p id="srv-g3-desc">Perbandingan prestasi mengikut konstruk Kemudahan Penggunaan, Kualiti Kandungan, dan Keberkesanan &amp; Kepuasan.</p>
                   </div>
                   <div id="srv-chart-dimensions" class="srv-dim-chart"></div>
                 </div>
 
                 <div class="srv-chart-card">
                   <div class="srv-chart-head">
-                    <h3>Graf 4: Profil Responden &amp; Agihan Keseluruhan Skala</h3>
-                    <p>Pecahan kategori responden dan taburan keseluruhan semua jawapan skala Likert (S1&ndash;S9).</p>
+                    <h3 id="srv-g4-title">Graf 4: Profil Responden &amp; Agihan Keseluruhan Skala</h3>
+                    <p id="srv-g4-desc">Pecahan kategori responden dan taburan keseluruhan semua jawapan skala Likert (S1&ndash;S9).</p>
                   </div>
                   <div id="srv-chart-donuts" class="srv-donuts-wrap"></div>
                 </div>
@@ -1869,12 +1877,12 @@
               <!-- Detailed Descriptive Statistics Table -->
               <div class="srv-section-card">
                 <div class="srv-chart-head">
-                  <h3>Jadual Analisis Statistik Deskriptif Lengkap (S1 &ndash; S9)</h3>
-                  <p>Kekerapan (<em>f</em>), skor min, sisihan piawai (SD), peratus persetujuan positif, dan tahap interpretasi bagi setiap item.</p>
+                  <h3 id="srv-tbl-title">Jadual Analisis Statistik Deskriptif Lengkap (S1 &ndash; S9)</h3>
+                  <p id="srv-tbl-desc">Kekerapan (<em>f</em>), skor min, sisihan piawai (SD), peratus persetujuan positif, dan tahap interpretasi bagi setiap item.</p>
                 </div>
                 <div class="table-responsive">
                   <table class="inno-table srv-stats-table">
-                    <thead>
+                    <thead id="srv-stats-thead">
                       <tr>
                         <th style="width:6%;">Kod</th>
                         <th>Pernyataan Item Soal Selidik</th>
@@ -1892,7 +1900,7 @@
                     <tbody id="srv-stats-tbody"></tbody>
                   </table>
                 </div>
-                <p class="srv-scale-footnote">
+                <p class="srv-scale-footnote" id="srv-scale-footnote">
                   <strong>Panduan Interpretasi Skor Min:</strong> 4.21 &ndash; 5.00 = Sangat Tinggi &nbsp;|&nbsp; 3.41 &ndash; 4.20 = Tinggi &nbsp;|&nbsp; 2.61 &ndash; 3.40 = Sederhana &nbsp;|&nbsp; 1.81 &ndash; 2.60 = Rendah &nbsp;|&nbsp; 1.00 &ndash; 1.80 = Sangat Rendah.
                 </p>
               </div>
@@ -1900,8 +1908,8 @@
               <!-- Automated Comprehensive Narrative Analysis -->
               <div class="srv-section-card srv-narrative-card">
                 <div class="srv-chart-head">
-                  <h3>Huraian Lengkap Analisis Hasil Dapatan (Dijana Automatik)</h3>
-                  <p>Rumusan analitik terperinci berdasarkan data terkini yang dikumpulkan secara masa nyata &mdash; sedia digunakan untuk laporan penilaian dan kertas kerja inovasi.</p>
+                  <h3 id="srv-narr-title">Huraian Lengkap Analisis Hasil Dapatan (Dijana Automatik)</h3>
+                  <p id="srv-narr-desc">Rumusan analitik terperinci berdasarkan data terkini yang dikumpulkan secara masa nyata &mdash; sedia digunakan untuk laporan penilaian dan kertas kerja inovasi.</p>
                 </div>
                 <div id="srv-narrative-container" class="srv-narrative-body"></div>
               </div>
@@ -1910,8 +1918,8 @@
               <div class="srv-section-card">
                 <div class="admin-card-head" style="margin-bottom:14px;">
                   <div>
-                    <h3 style="margin:0 0 4px;">Dapatan Pandangan &amp; Cadangan Responden (Soalan 10)</h3>
-                    <p style="margin:0;">Senarai penuh ulasan terbuka dan cadangan penambahbaikan daripada responden.</p>
+                    <h3 id="srv-fb-title" style="margin:0 0 4px;">Dapatan Pandangan &amp; Cadangan Responden (Soalan 10)</h3>
+                    <p id="srv-fb-desc" style="margin:0;">Senarai penuh ulasan terbuka dan cadangan penambahbaikan daripada responden.</p>
                   </div>
                   <div class="admin-toolbar no-print">
                     <select id="srv-feedback-cat" class="admin-search" style="min-width:170px;">
@@ -1932,8 +1940,8 @@
                 <button type="button" class="btn-primary btn-print-survey-action">Cetak / Simpan Laporan PDF</button>
               </div>
               <footer class="inno-footer srv-report-footer">
-                <span>Laporan Analisis Kepuasan Penggunaan Platform &bull; Politeknik METrO Tasek Gelugor</span>
-                <span>Dijana secara automatik melalui Panel Pentadbir (Login Admin)</span>
+                <span id="srv-footer-left">Laporan Analisis Kepuasan Penggunaan Platform &bull; Politeknik METrO Tasek Gelugor</span>
+                <span id="srv-footer-right">Dijana secara automatik melalui Panel Pentadbir (Login Admin)</span>
               </footer>
             </div>
           </div>
@@ -1970,7 +1978,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261228c"></script>
-  <script src="app.js?v=20261228c"></script>
+  <script src="data.js?v=20261228d"></script>
+  <script src="app.js?v=20261228d"></script>
 </body>
 </html>
