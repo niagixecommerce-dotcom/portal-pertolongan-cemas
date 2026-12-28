@@ -3218,6 +3218,13 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
     page-break-inside: auto !important;
   }
 
+  .srv-stats-section {
+    break-before: page !important;
+    page-break-before: always !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
   .srv-chart-head {
     margin-bottom: 6px !important;
     break-after: avoid !important;
