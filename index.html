@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261228b" />
+  <link rel="stylesheet" href="styles.css?v=20261228c" />
 </head>
 <body>
   <!-- SVG Reusable Definitions (Ink Splash & Brush Stroke) -->
@@ -1747,7 +1747,8 @@
               <div class="admin-toolbar">
                 <button type="button" id="btn-refresh-survey" class="btn-ghost-dark">Segar Semula</button>
                 <button type="button" id="btn-export-survey-csv" class="btn-outline">Eksport CSV</button>
-                <button type="button" id="btn-print-survey" class="btn-primary">Cetak / Simpan Laporan PDF</button>
+                <button type="button" class="btn-outline btn-download-survey-doc">Muat Turun Word (.doc)</button>
+                <button type="button" id="btn-print-survey" class="btn-primary btn-print-survey-action">Cetak / Simpan Laporan PDF</button>
               </div>
             </div>
 
@@ -1778,6 +1779,10 @@
               </div>
               <h2>LAPORAN KEPUASAN PENGGUNAAN PLATFORM ASAS PERTOLONGAN CEMAS</h2>
               <p id="survey-report-meta">Politeknik METrO Tasek Gelugor &bull; Analisis Statistik Deskriptif &amp; Dapatan Pandangan (Masa Nyata)</p>
+              <div class="srv-report-actions no-print" id="srv-report-top-actions">
+                <button type="button" class="btn-primary btn-print-survey-action">Cetak / Simpan Laporan PDF</button>
+                <button type="button" class="btn-outline btn-download-survey-doc">Muat Turun Laporan Word (.doc)</button>
+              </div>
             </div>
 
             <!-- Empty State when N = 0 -->
@@ -1920,6 +1925,16 @@
                 </div>
                 <div id="srv-feedback-list" class="srv-feedback-list"></div>
               </div>
+
+              <!-- Bottom Print Action Bar & Official Report Footer -->
+              <div class="srv-bottom-actions no-print">
+                <button type="button" class="btn-outline btn-download-survey-doc">Muat Turun Laporan Word (.doc)</button>
+                <button type="button" class="btn-primary btn-print-survey-action">Cetak / Simpan Laporan PDF</button>
+              </div>
+              <footer class="inno-footer srv-report-footer">
+                <span>Laporan Analisis Kepuasan Penggunaan Platform &bull; Politeknik METrO Tasek Gelugor</span>
+                <span>Dijana secara automatik melalui Panel Pentadbir (Login Admin)</span>
+              </footer>
             </div>
           </div>
         </div>
@@ -1955,7 +1970,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261228b"></script>
-  <script src="app.js?v=20261228b"></script>
+  <script src="data.js?v=20261228c"></script>
+  <script src="app.js?v=20261228c"></script>
 </body>
 </html>

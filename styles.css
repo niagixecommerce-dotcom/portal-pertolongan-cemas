@@ -1532,13 +1532,18 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
 }
 
 @media print {
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   html,
   body {
     background: #fff;
     margin: 0;
     padding: 0;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
   }
 
   .no-print,
@@ -2486,15 +2491,72 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
   .srv-report-sheet {
     box-shadow: none;
     border: none;
-    padding: 0;
+    padding: 4px 6px;
+  }
+
+  .srv-report-header {
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+
+  .srv-report-logo {
+    max-height: 44px;
+  }
+
+  .srv-report-header h2 {
+    font-size: 1.3rem;
   }
 
   .srv-kpi-grid {
     grid-template-columns: repeat(4, 1fr) !important;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .srv-kpi-card {
+    padding: 10px 12px;
+  }
+
+  .srv-kpi-val {
+    font-size: 1.4rem;
   }
 
   .srv-charts-grid {
     grid-template-columns: 1fr !important;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .srv-chart-card,
+  .srv-section-card {
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+
+  .srv-bar-row {
+    grid-template-columns: 165px 1fr 90px;
+  }
+
+  .srv-donuts-wrap {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .srv-stats-table {
+    font-size: 0.72rem;
+  }
+
+  .srv-stats-table th,
+  .srv-stats-table td {
+    padding: 5px 6px;
+  }
+
+  .srv-narr-block {
+    padding: 10px 12px;
+  }
+
+  .srv-narr-block p {
+    font-size: 0.82rem;
+    line-height: 1.5;
   }
 }
 
@@ -2601,6 +2663,22 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
   margin: 0;
   font-size: 0.86rem;
   color: var(--ink-muted);
+}
+
+.srv-report-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.srv-bottom-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .srv-empty-state {

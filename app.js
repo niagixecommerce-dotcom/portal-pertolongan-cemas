@@ -1997,12 +1997,166 @@
     });
   }
 
-  const btnPrintSurvey = document.getElementById('btn-print-survey');
-  if (btnPrintSurvey) {
-    btnPrintSurvey.addEventListener('click', () => {
-      window.print();
-    });
+  function printSurveyReport() {
+    if (surveyResponsesCache.length === 0) {
+      window.alert('Belum ada data maklum balas soal selidik untuk dicetak.');
+      return;
+    }
+    stopSurveyRealTimeSync();
+    const resumeSync = () => {
+      window.removeEventListener('afterprint', resumeSync);
+      const surveyPanel = document.getElementById('admin-panel-survey');
+      if (views.admin && views.admin.classList.contains('active') && surveyPanel && surveyPanel.classList.contains('active')) {
+        startSurveyRealTimeSync();
+      }
+    };
+    window.addEventListener('afterprint', resumeSync);
+    window.print();
   }
+
+  function downloadSurveyWordReport() {
+    if (surveyResponsesCache.length === 0) {
+      window.alert('Belum ada data maklum balas soal selidik untuk dimuat turun.');
+      return;
+    }
+    const stats = computeSurveyStats(surveyResponsesCache);
+    const metaText = document.getElementById('survey-report-meta')?.textContent || '';
+    const statsTableRows = document.getElementById('srv-stats-tbody')?.innerHTML || '';
+    const narrativeHtml = document.getElementById('srv-narrative-container')?.innerHTML || '';
+
+    const dimRows = stats.dimensions
+      .map(
+        (d) => `
+        <tr>
+          <td><strong>Dimensi ${d.id}: ${escapeHtml(d.name)} (${d.codes})</strong></td>
+          <td style="text-align:center;"><strong>${d.mean.toFixed(2)} / 5.00</strong></td>
+          <td style="text-align:center;">${d.sd.toFixed(2)}</td>
+          <td style="text-align:center;">${d.posPct.toFixed(1)}%</td>
+          <td style="text-align:center;">${d.interp.label}</td>
+        </tr>`
+      )
+      .join('');
+
+    const fbRows = surveyResponsesCache
+      .map(
+        (r, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td><strong>${escapeHtml(r.name || 'Responden Tanpa Nama')}</strong><br /><small>${escapeHtml(r.category || '-')} (${escapeHtml(r.gender || '-')})</small></td>
+          <td style="text-align:center;">${Number(r.meanScore || 0).toFixed(2)}</td>
+          <td>${escapeHtml(r.feedback || '-')}</td>
+          <td>${escapeHtml(r.submittedAt || '-')}</td>
+        </tr>`
+      )
+      .join('');
+
+    const docHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <title>Laporan Analisis Soal Selidik - Platform Pembelajaran Asas Pertolongan Cemas</title>
+  <style>
+    body { font-family: Calibri, Arial, sans-serif; font-size: 10.5pt; color: #1e2024; line-height: 1.5; }
+    .head { text-align: center; border-bottom: 2pt solid #b81422; padding-bottom: 10pt; margin-bottom: 14pt; }
+    h1 { font-size: 14.5pt; color: #8c0d17; margin: 6pt 0 4pt; text-transform: uppercase; }
+    h2 { font-size: 12pt; color: #8c0d17; border-bottom: 1pt solid #b81422; padding-bottom: 3pt; margin-top: 16pt; }
+    h4 { font-size: 10.5pt; color: #8c0d17; margin: 8pt 0 3pt; }
+    p { margin: 0 0 8pt; text-align: justify; }
+    table { width: 100%; border-collapse: collapse; margin: 8pt 0 12pt; font-size: 9.5pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 5pt 7pt; text-align: left; vertical-align: top; }
+    thead th { background: #1e2024; color: #ffffff; }
+    .kpi td { text-align: center; background: #f8fafc; }
+    .kpi strong { font-size: 13pt; color: #8c0d17; display: block; }
+    .inno-total-row td { background: #fdf2f3; color: #8c0d17; font-weight: bold; }
+    .srv-narr-block { margin-bottom: 8pt; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <img src="https://niagixecommerce-dotcom.github.io/portal-pertolongan-cemas/logo-pmtg.png" width="130" alt="Logo PMTG" />
+    <h1>LAPORAN ANALISIS DAPATAN SOAL SELIDIK KEPUASAN PENGGUNAAN PLATFORM</h1>
+    <p style="text-align:center;color:#525760;">${escapeHtml(metaText)}</p>
+  </div>
+
+  <h2>1. Ringkasan Petunjuk Prestasi Utama (KPI)</h2>
+  <table class="kpi">
+    <tr>
+      <td><span>Jumlah Responden (N)</span><strong>${stats.n}</strong></td>
+      <td><span>Skor Min Keseluruhan</span><strong>${stats.overallMean.toFixed(2)} / 5.00 (${stats.overallInterp.label})</strong></td>
+      <td><span>Kepuasan Positif (Skor 4 &amp; 5)</span><strong>${stats.overallPosPct.toFixed(1)}%</strong></td>
+      <td><span>Sisihan Piawai Purata (SD)</span><strong>${stats.overallSd.toFixed(2)}</strong></td>
+    </tr>
+  </table>
+
+  <h2>2. Analisis Mengikut 3 Dimensi Konstruk</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Dimensi Konstruk</th>
+        <th style="text-align:center;">Skor Min</th>
+        <th style="text-align:center;">SD</th>
+        <th style="text-align:center;">% Positif</th>
+        <th style="text-align:center;">Tahap</th>
+      </tr>
+    </thead>
+    <tbody>${dimRows}</tbody>
+  </table>
+
+  <h2>3. Jadual Analisis Statistik Deskriptif Lengkap (S1 &ndash; S9)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Kod</th>
+        <th>Pernyataan Item</th>
+        <th style="text-align:center;">STS (1)</th>
+        <th style="text-align:center;">TS (2)</th>
+        <th style="text-align:center;">KS (3)</th>
+        <th style="text-align:center;">S (4)</th>
+        <th style="text-align:center;">SS (5)</th>
+        <th style="text-align:center;">Min</th>
+        <th style="text-align:center;">SD</th>
+        <th style="text-align:center;">% Positif</th>
+        <th>Tahap</th>
+      </tr>
+    </thead>
+    <tbody>${statsTableRows}</tbody>
+  </table>
+
+  <h2>4. Huraian Lengkap Analisis Dapatan</h2>
+  ${narrativeHtml}
+
+  <h2>5. Senarai Dapatan Pandangan &amp; Cadangan Responden (Soalan 10)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:6%;text-align:center;">Bil</th>
+        <th style="width:24%;">Responden</th>
+        <th style="width:10%;text-align:center;">Min</th>
+        <th>Pandangan / Cadangan (S10)</th>
+        <th style="width:16%;">Tarikh</th>
+      </tr>
+    </thead>
+    <tbody>${fbRows}</tbody>
+  </table>
+</body>
+</html>`;
+
+    const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Laporan_Analisis_Soal_Selidik_Pertolongan_Cemas.doc';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  document.querySelectorAll('.btn-print-survey-action').forEach((btn) => {
+    btn.addEventListener('click', printSurveyReport);
+  });
+
+  document.querySelectorAll('.btn-download-survey-doc').forEach((btn) => {
+    btn.addEventListener('click', downloadSurveyWordReport);
+  });
 
   const btnExportSurveyCsv = document.getElementById('btn-export-survey-csv');
   if (btnExportSurveyCsv) {
