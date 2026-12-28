@@ -1970,9 +1970,17 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
   .admin-form-grid,
   .cert-upload-layout,
   .inno-two-col,
-  .inno-features-grid,
-  .inno-sign-grid {
+  .inno-features-grid {
     grid-template-columns: 1fr;
+  }
+
+  .inno-sign-grid {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .inno-sign-box {
+    max-width: 100%;
   }
 
   .inno-kpi-strip {
@@ -2356,18 +2364,21 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
 }
 
 .inno-sign-grid {
-  margin: 22px auto 0;
-  max-width: 680px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
+  margin-top: 26px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 64px;
 }
 
 .inno-sign-box {
+  flex: 0 1 340px;
+  width: 100%;
   background: var(--bg-page);
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
-  padding: 16px 14px;
+  padding: 18px 18px;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -2375,11 +2386,11 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
 }
 
 .sign-role {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: var(--crimson);
-  margin-bottom: 28px;
+  margin-bottom: 42px;
 }
 
 .sign-line {
@@ -2446,7 +2457,14 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
   }
 
   .inno-sign-grid {
-    grid-template-columns: repeat(2, 1fr) !important;
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    gap: 48px !important;
+  }
+
+  .inno-sign-box {
+    flex: 0 1 42% !important;
   }
 
   .inno-section,
