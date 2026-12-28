@@ -2476,7 +2476,19 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
     flex: 0 1 42% !important;
   }
 
-  .inno-section,
+  .inno-section {
+    margin-bottom: 14px;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .inno-sec-title,
+  .srv-chart-head,
+  .srv-section-card h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
   .inno-table tr,
   .inno-card-box,
   .inno-feature-card,
@@ -2484,8 +2496,10 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
   .inno-sign-grid,
   .inno-callout,
   .srv-kpi-card,
-  .srv-chart-card,
-  .srv-section-card,
+  .srv-bar-row,
+  .srv-stack-row,
+  .srv-dim-card,
+  .srv-narr-block,
   .srv-feedback-item {
     break-inside: avoid;
     page-break-inside: avoid;
@@ -2494,72 +2508,247 @@ h1, h2, h3, h4, .brush-ribbon, .num-circle, .hero-title, .sidebar-title {
   .srv-report-sheet {
     box-shadow: none;
     border: none;
-    padding: 4px 6px;
+    padding: 0;
   }
 
   .srv-report-header {
-    padding-bottom: 12px;
-    margin-bottom: 14px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   .srv-report-logo {
-    max-height: 44px;
+    max-height: 36px;
+    margin-bottom: 4px;
+  }
+
+  .srv-report-header .brush-ribbon {
+    padding: 3px 16px;
+    font-size: 0.78rem;
+    margin-bottom: 4px !important;
   }
 
   .srv-report-header h2 {
-    font-size: 1.3rem;
+    font-size: 1.15rem;
+    line-height: 1.15;
+  }
+
+  .srv-report-header p {
+    font-size: 0.74rem;
   }
 
   .srv-kpi-grid {
     grid-template-columns: repeat(4, 1fr) !important;
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 8px;
+    margin-bottom: 10px;
   }
 
   .srv-kpi-card {
-    padding: 10px 12px;
+    padding: 8px 10px;
+    gap: 2px;
+  }
+
+  .srv-kpi-label {
+    font-size: 0.68rem;
   }
 
   .srv-kpi-val {
-    font-size: 1.4rem;
+    font-size: 1.25rem;
+  }
+
+  .srv-kpi-sub {
+    font-size: 0.65rem;
   }
 
   .srv-charts-grid {
-    grid-template-columns: 1fr !important;
-    gap: 12px;
-    margin-bottom: 14px;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    margin-bottom: 10px !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
-  .srv-chart-card,
+  .srv-charts-grid > .srv-chart-card {
+    flex: 1 1 50%;
+    min-width: 0;
+    padding: 10px 12px;
+    margin-bottom: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
   .srv-section-card {
-    padding: 14px 16px;
-    margin-bottom: 14px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .srv-chart-head {
+    margin-bottom: 8px;
+  }
+
+  .srv-chart-head h3 {
+    font-size: 0.94rem;
+    margin-bottom: 2px;
+  }
+
+  .srv-chart-head p {
+    font-size: 0.68rem;
+    line-height: 1.3;
+  }
+
+  .srv-bar-chart,
+  .srv-stacked-chart {
+    gap: 4px;
   }
 
   .srv-bar-row {
-    grid-template-columns: 165px 1fr 90px;
+    grid-template-columns: 98px 1fr 66px;
+    gap: 6px;
+    padding: 2px 3px;
+  }
+
+  .srv-bar-label,
+  .srv-bar-val {
+    font-size: 0.66rem;
+  }
+
+  .srv-bar-track,
+  .srv-stack-track {
+    height: 16px;
+  }
+
+  .srv-detail-strip {
+    display: none !important;
+  }
+
+  .srv-stacked-legend {
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.64rem;
+  }
+
+  .srv-stack-row {
+    grid-template-columns: 24px 1fr 34px;
+    gap: 6px;
+  }
+
+  .srv-stack-code,
+  .srv-stack-pos {
+    font-size: 0.68rem;
+  }
+
+  .srv-stack-seg {
+    font-size: 0.58rem;
+  }
+
+  .srv-dim-chart {
+    gap: 7px;
+  }
+
+  .srv-dim-card {
+    padding: 7px 9px;
+  }
+
+  .srv-dim-top {
+    margin-bottom: 4px;
+  }
+
+  .srv-dim-top strong {
+    font-size: 0.72rem;
+  }
+
+  .srv-dim-score {
+    font-size: 0.9rem;
+  }
+
+  .srv-dim-bar-track {
+    height: 8px;
+    margin-bottom: 4px;
+  }
+
+  .srv-dim-meta {
+    font-size: 0.64rem;
   }
 
   .srv-donuts-wrap {
     grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px;
+  }
+
+  .srv-donut-box {
+    padding: 8px;
+  }
+
+  .srv-donut-title {
+    font-size: 0.7rem;
+    margin-bottom: 5px;
+  }
+
+  .srv-donut-svg {
+    width: 84px;
+    height: 84px;
+    margin-bottom: 6px;
+  }
+
+  .srv-donut-legend {
+    font-size: 0.64rem;
+    gap: 3px;
   }
 
   .srv-stats-table {
-    font-size: 0.72rem;
+    font-size: 0.69rem;
   }
 
   .srv-stats-table th,
   .srv-stats-table td {
-    padding: 5px 6px;
+    padding: 4px 5px;
+  }
+
+  .srv-scale-footnote {
+    font-size: 0.68rem;
+    margin-top: 6px;
+  }
+
+  .srv-narrative-body {
+    gap: 7px;
   }
 
   .srv-narr-block {
-    padding: 10px 12px;
+    padding: 8px 10px;
+  }
+
+  .srv-narr-block h4 {
+    font-size: 0.8rem;
+    margin-bottom: 3px;
   }
 
   .srv-narr-block p {
-    font-size: 0.82rem;
-    line-height: 1.5;
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+
+  .srv-feedback-list {
+    gap: 7px;
+  }
+
+  .srv-feedback-item {
+    padding: 8px 10px;
+  }
+
+  .srv-fb-top {
+    margin-bottom: 4px;
+  }
+
+  .srv-fb-meta {
+    font-size: 0.7rem;
+  }
+
+  .srv-fb-text {
+    font-size: 0.78rem;
+    line-height: 1.4;
   }
 }
 
