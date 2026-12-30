@@ -8,82 +8,6 @@ window.COURSE_DATA = {
   passingScorePercent: 80,
   videoMinWatchSeconds: 30, // Tempoh minimum aktif tontonan sebelum pengesahan dibuka
 
-  surveyConfig: {
-    title: 'Soal Selidik Kepuasan Penggunaan Platform Pembelajaran Asas Pertolongan Cemas',
-    likertScale: [
-      { value: 1, short: 'STS', label: 'Sangat Tidak Setuju' },
-      { value: 2, short: 'TS', label: 'Tidak Setuju' },
-      { value: 3, short: 'KS', label: 'Kurang Setuju' },
-      { value: 4, short: 'S', label: 'Setuju' },
-      { value: 5, short: 'SS', label: 'Sangat Setuju' }
-    ],
-    dimensions: [
-      { id: 'A', name: 'Kemudahan Penggunaan & Antaramuka' },
-      { id: 'B', name: 'Kualiti Kandungan & Pembelajaran' },
-      { id: 'C', name: 'Keberkesanan, Pensijilan & Kepuasan' }
-    ],
-    likertQuestions: [
-      {
-        code: 'S1',
-        dimension: 'A',
-        shortLabel: 'Akses & Navigasi',
-        text: 'Platform ini mudah diakses dan dinavigasi melalui komputer atau telefon pintar.'
-      },
-      {
-        code: 'S2',
-        dimension: 'A',
-        shortLabel: 'Paparan & Antaramuka',
-        text: 'Susun atur paparan, warna, dan tipografi portal adalah jelas, kemas, serta mesra pengguna.'
-      },
-      {
-        code: 'S3',
-        dimension: 'A',
-        shortLabel: 'Pendaftaran & Aliran Modul',
-        text: 'Proses pendaftaran peserta dan aliran pembelajaran bermodul (Modul 01–05) mudah difahami.'
-      },
-      {
-        code: 'S4',
-        dimension: 'B',
-        shortLabel: 'Kualiti Nota & Slaid',
-        text: 'Nota bergambar, slaid ringkas, dan panduan langkah demi langkah mudah difahami serta relevan.'
-      },
-      {
-        code: 'S5',
-        dimension: 'B',
-        shortLabel: 'Video Tutorial CPR & AED',
-        text: 'Video tutorial CPR dan AED membantu meningkatkan kefahaman praktikal pertolongan cemas.'
-      },
-      {
-        code: 'S6',
-        dimension: 'B',
-        shortLabel: 'Keberkesanan Kuiz & Ujian',
-        text: 'Kuiz setiap modul dan Ujian Akhir (syarat lulus 80%) berkesan untuk menguji tahap penguasaan saya.'
-      },
-      {
-        code: 'S7',
-        dimension: 'C',
-        shortLabel: 'Penjanaan Sijil Automatik',
-        text: 'Penjanaan Borang Pengesahan dan Sijil Digital secara automatik sangat membantu dan menjimatkan masa.'
-      },
-      {
-        code: 'S8',
-        dimension: 'C',
-        shortLabel: 'Keyakinan Bertindak Cemas',
-        text: 'Platform ini meningkatkan keyakinan dan kesediaan saya untuk bertindak semasa situasi kecemasan.'
-      },
-      {
-        code: 'S9',
-        dimension: 'C',
-        shortLabel: 'Kepuasan & Syor Keseluruhan',
-        text: 'Secara keseluruhannya, saya berpuas hati dengan penggunaan platform ini dan akan mengesyorkannya kepada orang lain.'
-      }
-    ],
-    openQuestion: {
-      code: 'S10',
-      text: 'Nyatakan pandangan, ulasan, atau cadangan penambahbaikan anda terhadap Platform Pembelajaran Asas Pertolongan Cemas ini.'
-    }
-  },
-
   modules: [
     {
       id: 1,
@@ -523,7 +447,6 @@ window.COURSE_DATA = {
       video: {
         title: 'Video Tutorial Pelaksanaan CPR Berkualiti Tinggi',
         description: 'Tonton video demonstrasi pelaksanaan CPR ini hingga selesai sebelum menjawab kuiz modul.',
-        videoUrl: 'videos/cpr.mp4',
         embedUrl: 'https://drive.google.com/file/d/1tSwFEHa7rwFeOegupjq45j12cGEr6Az6/preview',
         externalUrl: 'https://drive.google.com/file/d/1tSwFEHa7rwFeOegupjq45j12cGEr6Az6/view?usp=sharing'
       },
@@ -692,7 +615,6 @@ window.COURSE_DATA = {
       video: {
         title: 'Video Tutorial Penggunaan AED',
         description: 'Tonton video demonstrasi penggunaan mesin AED ini hingga selesai sebelum menjawab kuiz modul.',
-        videoUrl: 'videos/aed.mp4',
         embedUrl: 'https://drive.google.com/file/d/1ROX3APeDzls7Mg8kHc7TiUNGna5DawNR/preview',
         externalUrl: 'https://drive.google.com/file/d/1ROX3APeDzls7Mg8kHc7TiUNGna5DawNR/view?usp=sharing'
       },

@@ -512,6 +512,9 @@
           <button class="mod-tab" data-admin-tab="certificate" type="button">
             <span class="tab-num">3</span> Muat Naik Design Sijil
           </button>
+          <button class="mod-tab" data-admin-tab="slides" type="button">
+            <span class="tab-num">4</span> Slaid Pertandingan
+          </button>
         </div>
 
         <!-- ADMIN TAB 1: PARTICIPANTS & SCORES -->
@@ -642,6 +645,35 @@
             </div>
           </div>
         </div>
+
+        <!-- ADMIN TAB 4: COMPETITION SLIDES (KERTAS KERJA) -->
+        <div id="admin-panel-slides" class="mod-panel">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h3>Slaid Pembentangan Pertandingan (Kertas Kerja)</h3>
+                <p>10 slaid profesional menerangkan pembangunan sistem berpandukan kertas kerja projek. Sedia untuk pembentangan atau muat turun PDF landskap.</p>
+              </div>
+              <div class="admin-toolbar">
+                <a href="slides.html" target="_blank" rel="noopener noreferrer" class="btn-outline" style="text-decoration:none;">
+                  Paparan Semua Slaid
+                </a>
+                <a href="slides.html?print=1" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none;">
+                  Cetak / Muat Turun PDF
+                </a>
+              </div>
+            </div>
+
+            <div class="slides-viewer-controls">
+              <button type="button" id="btn-slide-prev" class="btn-ghost-dark">&larr; Sebelum</button>
+              <span id="slide-counter-label" class="slide-counter-badge">Slaid 01 / 10</span>
+              <button type="button" id="btn-slide-next" class="btn-ghost-dark">Seterusnya &rarr;</button>
+            </div>
+
+            <div id="admin-slide-stage" class="admin-slide-stage"></div>
+            <div id="admin-slide-dots" class="admin-slide-dots"></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -675,6 +707,7 @@
   </div>
 
   <script src="data.js"></script>
+  <script src="slides-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
