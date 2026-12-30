@@ -2576,6 +2576,43 @@
   const srvCatSelect = document.getElementById('srv-feedback-cat');
   if (srvCatSelect) srvCatSelect.addEventListener('change', renderSurveyFeedbackList);
 
+  // ==================== ADMIN COMPETITION SLIDES VIEWER ====================
+  let currentSlideIdx = 0;
+
+  function renderAdminSlide(idx) {
+    const slides = window.COMPETITION_SLIDES || [];
+    const stage = document.getElementById('admin-slide-stage');
+    const counter = document.getElementById('slide-counter-label');
+    const dotsWrap = document.getElementById('admin-slide-dots');
+    const btnPrev = document.getElementById('btn-slide-prev');
+    const btnNext = document.getElementById('btn-slide-next');
+    if (!slides.length || !stage) return;
+
+    currentSlideIdx = Math.max(0, Math.min(idx, slides.length - 1));
+    stage.innerHTML = window.renderCompetitionSlideHtml(slides[currentSlideIdx], slides.length);
+    if (counter) counter.textContent = `Slaid ${slides[currentSlideIdx].num} / ${String(slides.length).padStart(2, '0')}`;
+    if (btnPrev) btnPrev.disabled = currentSlideIdx === 0;
+    if (btnNext) btnNext.disabled = currentSlideIdx === slides.length - 1;
+
+    if (dotsWrap) {
+      dotsWrap.innerHTML = slides
+        .map(
+          (s, i) =>
+            `<button type="button" class="slide-dot-btn ${i === currentSlideIdx ? 'active' : ''}" data-sidx="${i}">${s.num}</button>`
+        )
+        .join('');
+      dotsWrap.querySelectorAll('.slide-dot-btn').forEach((btn) => {
+        btn.addEventListener('click', () => renderAdminSlide(Number(btn.dataset.sidx)));
+      });
+    }
+  }
+
+  const btnSlidePrev = document.getElementById('btn-slide-prev');
+  if (btnSlidePrev) btnSlidePrev.addEventListener('click', () => renderAdminSlide(currentSlideIdx - 1));
+  const btnSlideNext = document.getElementById('btn-slide-next');
+  if (btnSlideNext) btnSlideNext.addEventListener('click', () => renderAdminSlide(currentSlideIdx + 1));
+  renderAdminSlide(0);
+
   // ==================== INITIALIZE ====================
   applyPlatformSettings();
   if (state.user) {
