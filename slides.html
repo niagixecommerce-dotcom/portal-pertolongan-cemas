@@ -87,13 +87,13 @@
 
     @page {
       size: A4 landscape;
-      margin: 0;
+      margin: 0mm;
     }
 
     @media print {
       html, body {
-        width: 100% !important;
-        height: 100% !important;
+        width: 297mm !important;
+        min-width: 297mm !important;
         background: #fff !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -106,29 +106,34 @@
       }
 
       .slides-print-container {
-        width: 100% !important;
+        display: block !important;
+        width: 297mm !important;
         max-width: none !important;
         margin: 0 !important;
         padding: 0 !important;
-        gap: 0 !important;
       }
 
-      /* Semasa cetak, semua 10 slaid dipaparkan dan setiap satu penuh 100% muka surat landskap */
+      /* Semasa cetak, semua 10 slaid dipaparkan dan setiap satu penuh 297mm x 209.5mm */
       .slide-page-wrap,
       .slide-page-wrap.hidden-slide {
-        display: flex !important;
-        width: 100vw !important;
-        height: 100vh !important;
+        display: block !important;
+        width: 297mm !important;
+        height: 209.5mm !important;
         margin: 0 !important;
         padding: 0 !important;
-        align-items: stretch !important;
-        justify-content: stretch !important;
+        page-break-after: always !important;
+        break-after: page !important;
         overflow: hidden !important;
       }
 
+      .slide-page-wrap:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
       .pslide-frame {
-        width: 100% !important;
-        height: 100% !important;
+        width: 297mm !important;
+        height: 209.5mm !important;
         aspect-ratio: auto !important;
         border-radius: 0 !important;
         border: none !important;
