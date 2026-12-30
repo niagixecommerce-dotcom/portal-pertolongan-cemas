@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261230b" />
   <style>
     body {
       background: #1b1d21;
@@ -22,7 +22,7 @@
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid #e2e4e9;
-      padding: 12px 24px;
+      padding: 10px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -42,13 +42,29 @@
 
     .slides-print-bar-left strong {
       font-family: 'Oswald', sans-serif;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       letter-spacing: 0.03em;
+    }
+
+    .slides-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slides-counter-pill {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: #f2f3f5;
+      border: 1px solid #e2e4e9;
+      border-radius: 999px;
+      padding: 5px 14px;
     }
 
     .slides-print-container {
       max-width: 1120px;
-      margin: 28px auto 60px;
+      margin: 26px auto 60px;
       padding: 0 20px;
       display: flex;
       flex-direction: column;
@@ -65,6 +81,10 @@
       break-after: auto;
     }
 
+    .slide-page-wrap.hidden-slide {
+      display: none;
+    }
+
     @page {
       size: A4 landscape;
       margin: 0;
@@ -72,6 +92,8 @@
 
     @media print {
       html, body {
+        width: 100% !important;
+        height: 100% !important;
         background: #fff !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -84,24 +106,29 @@
       }
 
       .slides-print-container {
-        max-width: none;
-        margin: 0;
-        padding: 0;
-        gap: 0;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
       }
 
-      .slide-page-wrap {
-        width: 297mm;
-        height: 209.5mm;
-        display: flex;
-        align-items: stretch;
-        justify-content: stretch;
-        overflow: hidden;
+      /* Semasa cetak, semua 10 slaid dipaparkan dan setiap satu penuh 100% muka surat landskap */
+      .slide-page-wrap,
+      .slide-page-wrap.hidden-slide {
+        display: flex !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        align-items: stretch !important;
+        justify-content: stretch !important;
+        overflow: hidden !important;
       }
 
       .pslide-frame {
-        width: 100%;
-        height: 100%;
+        width: 100% !important;
+        height: 100% !important;
         aspect-ratio: auto !important;
         border-radius: 0 !important;
         border: none !important;
@@ -114,8 +141,16 @@
   <div class="slides-print-bar">
     <div class="slides-print-bar-left">
       <img src="logo-pmtg.png" alt="Logo PMTG" />
-      <strong>SLAID PEMBENTANGAN PERTANDINGAN (10 SLAID)</strong>
+      <strong>SLAID PERTANDINGAN</strong>
     </div>
+
+    <div class="slides-nav-group" id="slides-nav-group">
+      <button type="button" id="btn-prev" class="btn-ghost-dark">&larr; Sebelum</button>
+      <span id="counter-pill" class="slides-counter-pill">Slaid 01 / 10</span>
+      <button type="button" id="btn-next" class="btn-ghost-dark">Seterusnya &rarr;</button>
+      <button type="button" id="btn-toggle-all" class="btn-outline">Lihat Semua</button>
+    </div>
+
     <div style="display:flex;gap:10px;">
       <button type="button" class="btn-ghost-dark" onclick="window.close()">Tutup</button>
       <button type="button" class="btn-primary" onclick="window.print()">Cetak / Muat Turun PDF (Landskap)</button>
@@ -124,16 +159,64 @@
 
   <div id="slides-print-container" class="slides-print-container"></div>
 
-  <script src="slides-data.js"></script>
+  <script src="slides-data.js?v=20261230b"></script>
   <script>
     const container = document.getElementById('slides-print-container');
     const slides = window.COMPETITION_SLIDES || [];
+    let currentIdx = 0;
+    let showAll = false;
+
     container.innerHTML = slides
-      .map((s) => `<div class="slide-page-wrap">${window.renderCompetitionSlideHtml(s, slides.length)}</div>`)
+      .map((s, idx) => `<div class="slide-page-wrap" data-idx="${idx}">${window.renderCompetitionSlideHtml(s, slides.length)}</div>`)
       .join('');
 
+    const wraps = Array.from(container.querySelectorAll('.slide-page-wrap'));
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const btnToggleAll = document.getElementById('btn-toggle-all');
+    const counterPill = document.getElementById('counter-pill');
+
+    function updateView() {
+      wraps.forEach((w, idx) => {
+        w.classList.toggle('hidden-slide', !showAll && idx !== currentIdx);
+      });
+      counterPill.textContent = showAll
+        ? `Semua (${slides.length} Slaid)`
+        : `Slaid ${String(currentIdx + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      btnPrev.disabled = showAll || currentIdx === 0;
+      btnNext.disabled = showAll || currentIdx === slides.length - 1;
+      btnToggleAll.textContent = showAll ? 'Mod 1 Slaid' : 'Lihat Semua';
+    }
+
+    btnPrev.addEventListener('click', () => {
+      if (currentIdx > 0) {
+        currentIdx -= 1;
+        updateView();
+      }
+    });
+
+    btnNext.addEventListener('click', () => {
+      if (currentIdx < slides.length - 1) {
+        currentIdx += 1;
+        updateView();
+      }
+    });
+
+    btnToggleAll.addEventListener('click', () => {
+      showAll = !showAll;
+      updateView();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (showAll) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') btnNext.click();
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') btnPrev.click();
+    });
+
+    updateView();
+
     if (new URLSearchParams(window.location.search).get('print') === '1') {
-      setTimeout(() => window.print(), 400);
+      setTimeout(() => window.print(), 450);
     }
   </script>
 </body>

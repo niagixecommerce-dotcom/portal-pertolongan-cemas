@@ -1057,6 +1057,9 @@
       } else {
         stopSurveyRealTimeSync();
       }
+      if (target === 'slides') {
+        renderAdminSlide(currentSlideIdx);
+      }
     });
   });
 
